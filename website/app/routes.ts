@@ -8,4 +8,6 @@ export default [
   route('docs-api/search', './routes/docs/search.ts'),
   // Legacy `/` and `/cn` → `/tools` / `/cn/tools` (local SSR / mistaken hits).
   route(':lang?', 'routes/tools-redirect.ts'),
+  // Unknown paths (scanner probes, typos) → controlled 404, not "No route matches".
+  route('*', 'routes/not-found.ts'),
 ] satisfies RouteConfig;
