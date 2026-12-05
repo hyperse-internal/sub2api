@@ -1,0 +1,16 @@
+# Git Commit Message
+
+When generating a Git commit message:
+1. Use Simplified Chinese for the description.
+2. Keep Conventional Commits type prefixes in English (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `style:`, `perf:`).
+3. Scope = the package folder name under `packages/`.
+   - Derive from staged paths: `packages/<name>/...` → scope is `<name>`
+     (e.g. `packages/plugin-stock/...` → `feat(plugin-stock): ...`).
+   - If multiple packages are touched, pick the primary one only — never
+     `feat(a,b)`.
+   - If staged files are only at repo root (e.g. `.cursorrules`, configs)
+     and touch no `packages/*`, omit the scope: `chore: ...`.
+   - Never use the git branch name (e.g. `main`) as the scope.
+4. Subject line: one short sentence, ≤ 50 Chinese characters / ~72 chars total.
+5. Prefer a single subject line; add a body only when the why is not obvious from the diff.
+6. Do not use bullet lists or multi-paragraph bodies unless necessary.

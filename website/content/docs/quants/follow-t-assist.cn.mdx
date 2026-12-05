@@ -6,6 +6,18 @@ description: 先配置飞书，再加票登记底仓，用飞书收提醒并在�
 
 产品页：[https://www.alphaio.vip/features/follow_t_assist](https://www.alphaio.vip/features/follow_t_assist)
 
+## 操作演示
+
+<video
+  controls
+  playsInline
+  preload="metadata"
+  className="w-full rounded-lg"
+  src="/docs/assets/quants/videos/follow-t-assist.mp4"
+>
+  你的浏览器不支持视频播放。
+</video>
+
 智T引擎用同源分时确认算法捕捉低吸 / 高抛 / 反转，经服务端分钟信号后以 **飞书** 推送；**人机协同**，由你自行下单。按 **跟仓槽位** 月付。
 
 <Callout title="怎么进" type="info">
@@ -45,7 +57,7 @@ description: 先配置飞书，再加票登记底仓，用飞书收提醒并在�
 ## 开始前准备
 
 1. 完成 [开始使用](/docs/quants/getting-started)
-2. 准备飞书群 **自定义机器人**链接（Webhook，形如 `https://open.feishu.cn/...`）
+2. 准备飞书群 **自定义机器人** Webhook（形如 `https://open.feishu.cn/...`；步骤见 [飞书配置](/docs/quants/feishu-config)）
 3. 从 **我的订阅 → 进入** 打开管理台
 
 ## 开通跟仓槽位
@@ -62,7 +74,7 @@ description: 先配置飞书，再加票登记底仓，用飞书收提醒并在�
 
 **策略设置 → 飞书通知**：
 
-1. 飞书建群 → 添加自定义机器人 → 复制 Webhook
+1. 飞书建群 → 添加自定义机器人 → 复制 Webhook（详见 [飞书配置](/docs/quants/feishu-config)）
 2. 粘贴到输入框 → **保存 Webhook**（留空 = 不推送）
 3. 点测试确认群里能收到：
    - **测试·辅助**（信号档常用）
@@ -109,6 +121,8 @@ description: 先配置飞书，再加票登记底仓，用飞书收提醒并在�
 
 ![飞书盘中建议卡片示意](/docs/assets/quants/follow-t-feishu-card.png)
 
+还不会配机器人 / Webhook？请先看 [飞书配置](/docs/quants/feishu-config)。
+
 ## ⑤ 盘中信号 · 分时对照 · 高抛低吸明细
 
 打开 **盘中信号**：
@@ -143,6 +157,7 @@ description: 先配置飞书，再加票登记底仓，用飞书收提醒并在�
 
 ## 相关链接
 
+- [飞书配置](/docs/quants/feishu-config)
 - [开始使用](/docs/quants/getting-started)
 - [超级分时](/docs/quants/fenshi-super)
 - [产品页](https://www.alphaio.vip/features/follow_t_assist)

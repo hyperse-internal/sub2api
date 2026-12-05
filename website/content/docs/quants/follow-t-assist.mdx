@@ -6,6 +6,18 @@ description: Configure Feishu first, then add symbols and base lots, receive ale
 
 Product page: [https://www.alphaio.vip/features/follow_t_assist](https://www.alphaio.vip/features/follow_t_assist)
 
+## Walkthrough
+
+<video
+  controls
+  playsInline
+  preload="metadata"
+  className="w-full rounded-lg"
+  src="/docs/assets/quants/videos/follow-t-assist.mp4"
+>
+  Your browser does not support video playback.
+</video>
+
 **Smart-T Engine** catches dip / high-sell / reversal setups and pushes them via **Feishu** after server minute signals. You place orders yourself. Billing is monthly **follow slots**.
 
 <Callout title="How to open" type="info">
@@ -45,7 +57,7 @@ Trust the card’s intent / reason fields. Reminder only — no broker execution
 ## Before you start
 
 1. Complete [Getting started](/docs/quants/getting-started)
-2. Prepare a Feishu custom-bot webhook (`https://open.feishu.cn/...`)
+2. Prepare a Feishu custom-bot webhook (`https://open.feishu.cn/...`; see [Feishu setup](/docs/quants/feishu-config))
 3. Open the console via **My subscriptions → Enter**
 
 ## Subscribe follow slots
@@ -62,7 +74,7 @@ If the header shows both **Signal** and **QMT** quotas, they are independent. St
 
 **Strategy settings → Feishu notification**:
 
-1. Create a Feishu group → add a custom bot → copy webhook
+1. Create a Feishu group → add a custom bot → copy webhook (see [Feishu setup](/docs/quants/feishu-config))
 2. Paste → **Save webhook** (empty = no push)
 3. Test delivery:
    - **Test · Assist** (usual for signal line)
@@ -107,6 +119,8 @@ Typical fields: channel, fenshi type, time, symbol, intent, action, suggested sh
 
 ![Feishu card sample](/docs/assets/quants/follow-t-feishu-card.png)
 
+Need help creating the bot / webhook? See [Feishu setup](/docs/quants/feishu-config).
+
 ## 5) Intraday signals · compare · high-sell / dip details
 
 1. Switch symbol
@@ -132,6 +146,7 @@ Historical simulation for understanding behavior — **not** a return promise. D
 
 ## Related links
 
+- [Feishu setup](/docs/quants/feishu-config)
 - [Getting started](/docs/quants/getting-started)
 - [Fenshi Super](/docs/quants/fenshi-super)
 - [Product page](https://www.alphaio.vip/features/follow_t_assist)

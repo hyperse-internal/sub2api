@@ -1,0 +1,75 @@
+---
+title: Feishu setup
+icon: Webhook
+description: Create a Feishu group, add a custom bot, and copy the webhook URL for Smart-T and other push notifications.
+---
+
+Smart-T and related tools deliver intraday alerts through a **Feishu group custom bot**. This page shows how to obtain the webhook URL. After that, paste it under **Strategy settings → Feishu notification** in [Smart-T Engine](/docs/quants/follow-t-assist) and run a test.
+
+<Callout title="Keep the webhook private" type="warn">
+A webhook is a push secret for the group. Do not commit it to public repos, blogs, or unredacted screenshots. If it leaks, reset or remove the bot in Feishu group settings.
+</Callout>
+
+## 1) Create a notification group
+
+1. Open Feishu and go to **Messages**
+2. Click **+** in the top left and choose **Create group**
+
+![Click “+” and select “Create group”](/docs/assets/feishu-1.png)
+
+3. Keep group mode on **Chat**
+4. Enter a group name (example: `量化通知`), add members if needed, then **Create**
+
+![Enter the group name and create](/docs/assets/feishu-2.png)
+
+You can reuse an existing group; a dedicated notification group is usually quieter.
+
+## 2) Open group settings → Group bots
+
+1. Open the group you just created
+2. Click **⋯** in the top right, then **Settings**
+
+![Open “Settings” in the group](/docs/assets/feishu-3.png)
+
+3. In the settings panel, click **Group bots**
+
+![Select “Group bots”](/docs/assets/feishu-4.png)
+
+## 3) Add a custom bot
+
+1. On the group bots page, click **Add bot**
+2. Choose **Custom bot** (description mentions webhook)
+
+![Choose “Custom bot”](/docs/assets/feishu-5.png)
+
+3. Set the bot name and description (defaults are fine), then **Add**
+
+![Fill in bot details and add](/docs/assets/feishu-6.png)
+
+## 4) Copy the webhook URL
+
+After a successful add, Feishu shows **Webhook address**:
+
+1. Click **Copy** next to the URL
+2. Confirm it looks like: `https://open.feishu.cn/open-apis/bot/v2/hook/...`
+3. Click **Done**
+
+![Copy the webhook URL](/docs/assets/feishu-7.png)
+
+<Callout title="Security options" type="info">
+Unless you have a specific requirement, leave **custom keywords / IP allowlist / signature verification** unchecked. Keywords or signatures that Smart-T does not send will cause Feishu to drop pushes. Smart-T uses a plain webhook by default.
+</Callout>
+
+## 5) Paste into Smart-T and test
+
+1. Open the [Smart-T Engine](/docs/quants/follow-t-assist) console
+2. **Strategy settings → Feishu notification** → paste → **Save**
+3. Run **Test · Assist** and confirm the group receives a card
+
+If nothing arrives: confirm the webhook was saved, push toggles are on, and the bot is still in the group.
+
+## Related
+
+- [Smart-T Engine](/docs/quants/follow-t-assist)
+- [Getting started](/docs/quants/getting-started)
+- [Quant tools overview](/docs/quants)
