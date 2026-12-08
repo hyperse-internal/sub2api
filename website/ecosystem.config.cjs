@@ -6,14 +6,14 @@
  *   /opt/sub2api/logs/             # 日志目录（与 Go 服务共用）
  *
  * 首次：
- *   cp docs/deploy/config/ecosystem.config.cjs /opt/sub2api/website/
+ *   cp docs/deploy/111.229.150.159/ecosystem.config.cjs /opt/sub2api/website/
  *   cd /opt/sub2api/website && pm2 start ecosystem.config.cjs
  *   pm2 save && pm2 startup
  *
  * 发布后：
  *   cd /opt/sub2api/website && pm2 reload alphaio-docs
  *
- * Nginx upstream `alphaio_docs` → 127.0.0.1:3001（见 ai.alphaio.vip）
+ * Nginx upstream `alphaio_docs` → 127.0.0.1:3001（见 agi.alphaio.vip）
  */
 module.exports = {
   apps: [
