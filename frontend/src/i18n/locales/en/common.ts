@@ -218,7 +218,7 @@ export default {
     aboutAlphaio: 'About AlphaIO',
     quantModels: 'Quant Models',
     quantModelsRecommended: 'PICK',
-    affiliateRebateBadge: '20% back',
+    affiliateRebateBadge: '10% back',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',
     collapse: 'Collapse',

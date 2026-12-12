@@ -193,7 +193,7 @@ export default {
     consumptionReport: '消费报表',
     redeem: '额度兑换',
     affiliate: '邀请返利',
-    affiliateRebateBadge: '返利 20%',
+    affiliateRebateBadge: '返利 10%',
     affiliateManagement: '邀请返利',
     affiliateInviteRecords: '邀请记录',
     affiliateRebateRecords: '返利记录',
