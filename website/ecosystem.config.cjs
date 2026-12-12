@@ -13,7 +13,7 @@
  * 发布后：
  *   cd /opt/sub2api/website && pm2 reload alphaio-docs
  *
- * Nginx upstream `alphaio_docs` → 127.0.0.1:3001（见 agi.alphaio.vip）
+ * Nginx upstream `alphaio_docs` → 127.0.0.1:3001（见 ai.shunquan.wang）
  */
 module.exports = {
   apps: [
