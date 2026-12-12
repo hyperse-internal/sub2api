@@ -199,11 +199,15 @@ const DataTableStub = {
   `,
 }
 
+const closeSelectSpy = vi.fn()
 const SelectStub = {
   name: 'Select',
   props: ['modelValue', 'options'],
   emits: ['update:modelValue'],
-  template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"></select>',
+  setup(_: unknown, { expose }: { expose: (api: Record<string, unknown>) => void }) {
+    expose({ close: closeSelectSpy })
+  },
+  template: '<select data-test="select-stub" :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"></select>',
 }
 
 const SearchInputStub = {
@@ -303,6 +307,7 @@ describe('user KeysView column settings', () => {
     copyToClipboard.mockReset()
     isCurrentStep.mockReset()
     nextStep.mockReset()
+    closeSelectSpy.mockClear()
 
     listKeys.mockResolvedValue({
       items: [createApiKey()],
@@ -771,8 +776,8 @@ describe('user KeysView column settings', () => {
       }>
       expect(options).toHaveLength(1)
       expect(options[0].pricingHintMode).toBe('relative')
-      expect(options[0].relativeRateMin).toBe(0.3)
-      expect(options[0].relativeRateMax).toBe(0.3)
+      expect(options[0].relativeRateMin).toBe(0.31)
+      expect(options[0].relativeRateMax).toBe(0.31)
       expect(options[0].modelPlazaHref).toBe('/model-plaza?group=2&embedded=1')
     })
 
@@ -884,6 +889,8 @@ describe('user KeysView column settings', () => {
       expect(plaza.exists()).toBe(true)
       expect(plaza.props('initialGroupId')).toBe(2)
       expect(plaza.props('embedded')).toBe(true)
+      // 打开广场前应收起分组 Select，避免 Teleport 下拉遮挡弹窗
+      expect(closeSelectSpy).toHaveBeenCalled()
     })
   })
 

@@ -549,6 +549,7 @@
         <div>
           <label class="input-label" for="key-form-group">{{ t('keys.groupLabel') }}</label>
           <Select
+            ref="keyFormGroupSelectRef"
             :key="showEditModal ? 'edit' : createPlatform"
             id="key-form-group"
             :aria-label="t('keys.groupLabel')"
@@ -1075,7 +1076,7 @@
       :show="showModelPlazaModal"
       :title="t('modelPlaza.title')"
       width="extra-wide"
-      :z-index="60"
+      :z-index="100000030"
       data-test="keys-model-plaza-modal"
       @close="closeModelPlazaModal"
     >
@@ -1512,6 +1513,7 @@ const showColumnDropdown = ref(false)
 const pendingCcsRow = ref<ApiKey | null>(null)
 const selectedKey = ref<ApiKey | null>(null)
 const copiedKeyId = ref<number | null>(null)
+const keyFormGroupSelectRef = ref<{ close?: () => void } | null>(null)
 const groupSelectorKeyId = ref<number | null>(null)
 const publicSettings = ref<PublicSettings | null>(null)
 const dropdownRef = ref<HTMLElement | null>(null)
@@ -1859,6 +1861,10 @@ const loadModelPlaza = async () => {
 
 const openModelPlazaModal = (groupId: number | null) => {
   if (groupId == null || !plazaAvailable.value) return
+  // 分组 Select / 表格换分组下拉 z-index 高于弹窗；打开广场前先收起，避免遮挡。
+  keyFormGroupSelectRef.value?.close?.()
+  groupSelectorKeyId.value = null
+  dropdownPosition.value = null
   modelPlazaFocusGroupId.value = groupId
   modelPlazaModalKey.value += 1
   showModelPlazaModal.value = true

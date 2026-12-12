@@ -515,6 +515,14 @@ onUnmounted(() => {
     remoteSearchTimer = null
   }
 })
+
+/** 供父级在打开叠层弹窗（如模型广场）前收起下拉，避免 Teleport 高 z-index 遮挡。 */
+defineExpose({
+  close: () => {
+    isOpen.value = false
+  },
+  isOpen: computed(() => isOpen.value)
+})
 </script>
 
 <style scoped>
