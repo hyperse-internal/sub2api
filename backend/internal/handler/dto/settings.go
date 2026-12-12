@@ -337,6 +337,9 @@ type SystemSettings struct {
 	ModelPlazaDescription   string `json:"model_plaza_description"`
 	PluginManagementEnabled bool   `json:"plugin_management_enabled"`
 
+	// Custom model pricing catalog switch (admin-only)
+	CustomModelPricingEnabled bool `json:"custom_model_pricing_enabled"`
+
 	// 风控中心功能开关
 	RiskControlEnabled bool `json:"risk_control_enabled"`
 

@@ -749,6 +749,8 @@ type PricingConfig struct {
 	FallbackFile string `mapstructure:"fallback_file"`
 	// 覆盖补丁文件路径（可选）：条目按字段浅合并覆盖目录/回退数据，优先级最高
 	OverrideFile string `mapstructure:"override_file"`
+	// 自定义模型价格文件（可选）：开关开启时优先于目录/回退价，不合并进主价表
+	CustomFile string `mapstructure:"custom_file"`
 	// 更新间隔（小时）
 	UpdateIntervalHours int `mapstructure:"update_interval_hours"`
 	// 哈希校验间隔（分钟）
@@ -2444,6 +2446,7 @@ func setDefaults() {
 	viper.SetDefault("pricing.data_dir", "./data")
 	viper.SetDefault("pricing.fallback_file", "./resources/model-pricing/model_prices_and_context_window.json")
 	viper.SetDefault("pricing.override_file", "")
+	viper.SetDefault("pricing.custom_file", "./resources/model-pricing/model_prices_and_context_window_custom.json")
 	viper.SetDefault("pricing.update_interval_hours", 24)
 	viper.SetDefault("pricing.hash_check_interval_minutes", 10)
 

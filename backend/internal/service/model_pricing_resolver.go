@@ -12,6 +12,7 @@ const (
 	PricingSourceGroup    = "group"
 	PricingSourceChannel  = "channel"
 	PricingSourceLiteLLM  = "litellm"
+	PricingSourceCustom   = "custom"
 	PricingSourceFallback = "fallback"
 )
 
@@ -167,15 +168,18 @@ func matchGroupModelPricing(group *Group, model string) *ChannelModelPricing {
 	return wildcard
 }
 
-// resolveBasePricing 从 LiteLLM 或 Fallback 获取基础定价
+// resolveBasePricing 从自定义价表 / LiteLLM / Fallback 获取基础定价。
 func (r *ModelPricingResolver) resolveBasePricing(model string) (*ModelPricing, string) {
-	pricing, err := r.billingService.GetModelPricing(model)
+	pricing, source, err := r.billingService.GetModelPricingWithSource(model)
 	if err != nil {
-		slog.Debug("failed to get model pricing from LiteLLM, using fallback",
+		slog.Debug("failed to get model pricing from catalog, using fallback",
 			"model", model, "error", err)
 		return nil, PricingSourceFallback
 	}
-	return pricing, PricingSourceLiteLLM
+	if source == "" {
+		source = PricingSourceLiteLLM
+	}
+	return pricing, source
 }
 
 // lookupChannelPricingNormalized 查找渠道定价：先用字面模型名做精确/通配匹配，

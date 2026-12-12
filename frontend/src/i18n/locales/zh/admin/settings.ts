@@ -6,12 +6,22 @@ export default {
         general: '通用设置',
         agreement: '登录条款',
         features: '功能开关',
+        models: '模型设置',
         security: '安全与认证',
         users: '用户默认值',
         gateway: '网关服务',
         email: '邮件设置',
         backup: '数据备份',
         payment: '支付设置',
+      },
+      models: {
+        customPricing: {
+          title: '自定义模型价格',
+          description:
+            '开启后，目录价优先读取 model_prices_and_context_window_custom.json；未命中再走默认价表。分组/渠道定价仍优先于自定义文件。',
+          enabled: '是否使用自定义模型价格',
+          enabledHint: '默认关闭。命中自定义条目时直接使用其顶层单价，不再套用内置 DeepSeek 官价强制覆盖与高峰倍率。',
+        },
       },
       features: {
         channelMonitor: {

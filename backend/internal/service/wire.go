@@ -501,6 +501,14 @@ func ProvideSchedulerSnapshotService(
 	return svc
 }
 
+// ProvideBillingService creates BillingService and wires optional SettingService
+// for the custom model pricing catalog switch.
+func ProvideBillingService(cfg *config.Config, pricingService *PricingService, settingService *SettingService) *BillingService {
+	svc := NewBillingService(cfg, pricingService)
+	svc.SetSettingService(settingService)
+	return svc
+}
+
 // ProvideRateLimitService creates RateLimitService with optional dependencies.
 func ProvideRateLimitService(
 	accountRepo AccountRepository,
@@ -878,7 +886,7 @@ var ProviderSet = wire.NewSet(
 	NewUsageService,
 	NewDashboardService,
 	ProvidePricingService,
-	NewBillingService,
+	ProvideBillingService,
 	ProvideBillingCacheService,
 	NewAnnouncementService,
 	NewAdminService,

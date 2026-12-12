@@ -288,6 +288,13 @@ type LiteLLMModelPricing struct {
 	// 此类条目只可用于图片计费，token 计费必须回退到 fallback 或 fail-closed，
 	// 否则 token 流量会被按 $0 计费。零值（false）表示条目具备 token 价格。
 	TokenPricingAbsent bool `json:"-"`
+
+	// OffPeak* 来自 JSON 的 off_peak_pricing（自定义价表常用）。
+	// 有值时，自定义价路径以低谷价作为价卡基数，高峰再按 DeepSeek 官方时段 ×2。
+	OffPeakInputCostPerToken     float64 `json:"-"`
+	OffPeakOutputCostPerToken    float64 `json:"-"`
+	OffPeakCacheReadCostPerToken float64 `json:"-"`
+	HasOffPeakPricing            bool    `json:"-"`
 }
 
 // PricingRemoteClient 远程价格数据获取接口
@@ -298,27 +305,35 @@ type PricingRemoteClient interface {
 
 // LiteLLMRawEntry 用于解析原始JSON数据
 type LiteLLMRawEntry struct {
-	InputCostPerToken                   *float64 `json:"input_cost_per_token"`
-	InputCostPerTokenPriority           *float64 `json:"input_cost_per_token_priority"`
-	OutputCostPerToken                  *float64 `json:"output_cost_per_token"`
-	OutputCostPerTokenPriority          *float64 `json:"output_cost_per_token_priority"`
-	CacheCreationInputTokenCost         *float64 `json:"cache_creation_input_token_cost"`
-	CacheCreationInputTokenCostPriority *float64 `json:"cache_creation_input_token_cost_priority"`
-	CacheCreationInputTokenCostAbove1hr *float64 `json:"cache_creation_input_token_cost_above_1hr"`
-	CacheReadInputTokenCost             *float64 `json:"cache_read_input_token_cost"`
-	CacheReadInputTokenCostPriority     *float64 `json:"cache_read_input_token_cost_priority"`
-	LongContextInputTokenThreshold      *int     `json:"long_context_input_token_threshold"`
-	LongContextInputCostMultiplier      *float64 `json:"long_context_input_cost_multiplier"`
-	LongContextOutputCostMultiplier     *float64 `json:"long_context_output_cost_multiplier"`
-	SupportsServiceTier                 bool     `json:"supports_service_tier"`
-	LiteLLMProvider                     string   `json:"litellm_provider"`
-	Mode                                string   `json:"mode"`
-	SupportsPromptCaching               bool     `json:"supports_prompt_caching"`
-	OutputCostPerImage                  *float64 `json:"output_cost_per_image"`
-	OutputCostPerImageToken             *float64 `json:"output_cost_per_image_token"`
-	InputCostPerImageToken              *float64 `json:"input_cost_per_image_token"`
-	CacheReadInputImageTokenCost        *float64 `json:"cache_read_input_image_token_cost"`
-	CacheStorageCostPerTokenPerHour     *float64 `json:"cache_storage_cost_per_token_per_hour"`
+	InputCostPerToken                   *float64                `json:"input_cost_per_token"`
+	InputCostPerTokenPriority           *float64                `json:"input_cost_per_token_priority"`
+	OutputCostPerToken                  *float64                `json:"output_cost_per_token"`
+	OutputCostPerTokenPriority          *float64                `json:"output_cost_per_token_priority"`
+	CacheCreationInputTokenCost         *float64                `json:"cache_creation_input_token_cost"`
+	CacheCreationInputTokenCostPriority *float64                `json:"cache_creation_input_token_cost_priority"`
+	CacheCreationInputTokenCostAbove1hr *float64                `json:"cache_creation_input_token_cost_above_1hr"`
+	CacheReadInputTokenCost             *float64                `json:"cache_read_input_token_cost"`
+	CacheReadInputTokenCostPriority     *float64                `json:"cache_read_input_token_cost_priority"`
+	LongContextInputTokenThreshold      *int                    `json:"long_context_input_token_threshold"`
+	LongContextInputCostMultiplier      *float64                `json:"long_context_input_cost_multiplier"`
+	LongContextOutputCostMultiplier     *float64                `json:"long_context_output_cost_multiplier"`
+	SupportsServiceTier                 bool                    `json:"supports_service_tier"`
+	LiteLLMProvider                     string                  `json:"litellm_provider"`
+	Mode                                string                  `json:"mode"`
+	SupportsPromptCaching               bool                    `json:"supports_prompt_caching"`
+	OutputCostPerImage                  *float64                `json:"output_cost_per_image"`
+	OutputCostPerImageToken             *float64                `json:"output_cost_per_image_token"`
+	InputCostPerImageToken              *float64                `json:"input_cost_per_image_token"`
+	CacheReadInputImageTokenCost        *float64                `json:"cache_read_input_image_token_cost"`
+	CacheStorageCostPerTokenPerHour     *float64                `json:"cache_storage_cost_per_token_per_hour"`
+	OffPeakPricing                      *LiteLLMOffPeakRawEntry `json:"off_peak_pricing"`
+}
+
+// LiteLLMOffPeakRawEntry 解析 off_peak_pricing 中的低谷单价（windows 由计费侧 DeepSeek 时段逻辑处理）。
+type LiteLLMOffPeakRawEntry struct {
+	InputCostPerToken       *float64 `json:"input_cost_per_token"`
+	OutputCostPerToken      *float64 `json:"output_cost_per_token"`
+	CacheReadInputTokenCost *float64 `json:"cache_read_input_token_cost"`
 }
 
 // PricingService 动态价格服务
@@ -333,6 +348,11 @@ type PricingService struct {
 	// 需要从本地目录缓存重建叠加层。
 	customFilesHash string
 
+	// customModelPricingData 独立于主价表：仅在系统开关开启时参与查询，不合并进 pricingData。
+	customModelPricingData map[string]*LiteLLMModelPricing
+	// customModelPricingHash 为 custom_file 内容指纹，用于热重载。
+	customModelPricingHash string
+
 	// 停止信号
 	stopCh chan struct{}
 	wg     sync.WaitGroup
@@ -341,10 +361,11 @@ type PricingService struct {
 // NewPricingService 创建价格服务
 func NewPricingService(cfg *config.Config, remoteClient PricingRemoteClient) *PricingService {
 	s := &PricingService{
-		cfg:          cfg,
-		remoteClient: remoteClient,
-		pricingData:  make(map[string]*LiteLLMModelPricing),
-		stopCh:       make(chan struct{}),
+		cfg:                    cfg,
+		remoteClient:           remoteClient,
+		pricingData:            make(map[string]*LiteLLMModelPricing),
+		customModelPricingData: make(map[string]*LiteLLMModelPricing),
+		stopCh:                 make(chan struct{}),
 	}
 	return s
 }
@@ -364,13 +385,19 @@ func (s *PricingService) Initialize() error {
 		}
 	}
 
+	// 自定义价表独立加载：文件缺失只告警，不阻断主价表启动。
+	if err := s.loadCustomModelPricingFile(); err != nil {
+		logger.LegacyPrintf("service.pricing", "[Pricing] Custom model pricing load skipped: %v", err)
+	}
+
 	// 启动定时更新
 	s.startUpdateScheduler()
 
 	s.mu.RLock()
 	modelCount := len(s.pricingData)
+	customCount := len(s.customModelPricingData)
 	s.mu.RUnlock()
-	logger.LegacyPrintf("service.pricing", "[Pricing] Service initialized with %d models", modelCount)
+	logger.LegacyPrintf("service.pricing", "[Pricing] Service initialized with %d models (%d custom)", modelCount, customCount)
 	return nil
 }
 
@@ -382,17 +409,18 @@ func (s *PricingService) Stop() {
 }
 
 // startUpdateScheduler 启动定时调度器：每个周期先做远程目录哈希同步（配置了 remote_url 时），
-// 再比对 fallback/override 文件指纹做本地热重载（配置了任一文件时）。两者都未配置则不启动。
+// 再比对 fallback/override 与 custom_file 指纹做本地热重载。全部未配置则不启动。
 func (s *PricingService) startUpdateScheduler() {
 	if s == nil || s.cfg == nil {
 		return
 	}
 	remoteEnabled := strings.TrimSpace(s.cfg.Pricing.RemoteURL) != ""
 	watchCustom := s.hasCustomPricingFiles()
+	watchCustomModel := s.hasCustomModelPricingFile()
 	if !remoteEnabled {
 		logger.LegacyPrintf("service.pricing", "%s", "[Pricing] Remote sync disabled: pricing remote URL is empty")
 	}
-	if !remoteEnabled && !watchCustom {
+	if !remoteEnabled && !watchCustom && !watchCustomModel {
 		return
 	}
 
@@ -418,13 +446,16 @@ func (s *PricingService) startUpdateScheduler() {
 				if watchCustom {
 					s.reloadIfCustomFilesChanged()
 				}
+				if watchCustomModel {
+					s.reloadIfCustomModelPricingFileChanged()
+				}
 			case <-s.stopCh:
 				return
 			}
 		}
 	}()
 
-	logger.LegacyPrintf("service.pricing", "[Pricing] Update scheduler started (check every %v, remote sync=%t, custom file watch=%t)", hashInterval, remoteEnabled, watchCustom)
+	logger.LegacyPrintf("service.pricing", "[Pricing] Update scheduler started (check every %v, remote sync=%t, custom file watch=%t, custom model file watch=%t)", hashInterval, remoteEnabled, watchCustom, watchCustomModel)
 }
 
 // checkAndUpdatePricing 检查并更新价格数据
@@ -537,6 +568,78 @@ func (s *PricingService) hasCustomPricingFiles() bool {
 		return false
 	}
 	return strings.TrimSpace(s.cfg.Pricing.FallbackFile) != "" || strings.TrimSpace(s.cfg.Pricing.OverrideFile) != ""
+}
+
+// hasCustomModelPricingFile 报告是否配置了 custom_file 路径（不要求文件存在）。
+func (s *PricingService) hasCustomModelPricingFile() bool {
+	if s == nil || s.cfg == nil {
+		return false
+	}
+	return strings.TrimSpace(s.cfg.Pricing.CustomFile) != ""
+}
+
+// customModelPricingFileFingerprint 返回 custom_file 当前内容 sha256；未配置返回空串。
+func (s *PricingService) customModelPricingFileFingerprint() string {
+	if !s.hasCustomModelPricingFile() {
+		return ""
+	}
+	path := strings.TrimSpace(s.cfg.Pricing.CustomFile)
+	body, _ := os.ReadFile(path)
+	h := sha256.Sum256(body)
+	return hex.EncodeToString(h[:])
+}
+
+// loadCustomModelPricingFile 从 pricing.custom_file 加载独立自定义价表。
+// 文件不存在视为空表（合法）；解析失败返回错误但不影响主价表。
+func (s *PricingService) loadCustomModelPricingFile() error {
+	if !s.hasCustomModelPricingFile() {
+		s.mu.Lock()
+		s.customModelPricingData = make(map[string]*LiteLLMModelPricing)
+		s.customModelPricingHash = ""
+		s.mu.Unlock()
+		return nil
+	}
+	path := strings.TrimSpace(s.cfg.Pricing.CustomFile)
+	fingerprint := s.customModelPricingFileFingerprint()
+	body, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		s.mu.Lock()
+		s.customModelPricingData = make(map[string]*LiteLLMModelPricing)
+		s.customModelPricingHash = fingerprint
+		s.mu.Unlock()
+		logger.LegacyPrintf("service.pricing", "[Pricing] Custom model pricing file not found: %s", path)
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read custom model pricing file: %w", err)
+	}
+	data, err := s.parsePricingData(body)
+	if err != nil {
+		return fmt.Errorf("parse custom model pricing file: %w", err)
+	}
+	if data == nil {
+		data = make(map[string]*LiteLLMModelPricing)
+	}
+	s.mu.Lock()
+	s.customModelPricingData = data
+	s.customModelPricingHash = fingerprint
+	s.mu.Unlock()
+	logger.LegacyPrintf("service.pricing", "[Pricing] Loaded %d custom model pricing entries from %s", len(data), path)
+	return nil
+}
+
+// reloadIfCustomModelPricingFileChanged 比对 custom_file 指纹，变化则重建独立价表。
+func (s *PricingService) reloadIfCustomModelPricingFileChanged() {
+	fingerprint := s.customModelPricingFileFingerprint()
+	s.mu.RLock()
+	unchanged := fingerprint == s.customModelPricingHash
+	s.mu.RUnlock()
+	if unchanged {
+		return
+	}
+	if err := s.loadCustomModelPricingFile(); err != nil {
+		logger.LegacyPrintf("service.pricing", "[Pricing] Custom model pricing file changed but reload failed: %v", err)
+	}
 }
 
 // customPricingFilesFingerprint 返回 fallback、override 两个文件当前内容的联合 sha256。
@@ -803,6 +906,20 @@ func (s *PricingService) parsePricingData(body []byte) (map[string]*LiteLLMModel
 		}
 		if entry.CacheStorageCostPerTokenPerHour != nil {
 			pricing.CacheStorageCostPerTokenPerHour = *entry.CacheStorageCostPerTokenPerHour
+		}
+		if entry.OffPeakPricing != nil {
+			if entry.OffPeakPricing.InputCostPerToken != nil {
+				pricing.OffPeakInputCostPerToken = *entry.OffPeakPricing.InputCostPerToken
+				pricing.HasOffPeakPricing = true
+			}
+			if entry.OffPeakPricing.OutputCostPerToken != nil {
+				pricing.OffPeakOutputCostPerToken = *entry.OffPeakPricing.OutputCostPerToken
+				pricing.HasOffPeakPricing = true
+			}
+			if entry.OffPeakPricing.CacheReadInputTokenCost != nil {
+				pricing.OffPeakCacheReadCostPerToken = *entry.OffPeakPricing.CacheReadInputTokenCost
+				pricing.HasOffPeakPricing = true
+			}
 		}
 
 		hasExplicitLongContext := entry.LongContextInputTokenThreshold != nil ||
@@ -1320,7 +1437,12 @@ func (s *PricingService) GetModelPricing(modelName string) *LiteLLMModelPricing 
 // matchOpenAIModel 这类按子串猜系列的兜底——那些兜底会给任意名字都返回一个价格。
 // 调用方必须持有 s.mu 读锁。
 func (s *PricingService) lookupIdentifiedModelPricingLocked(lookupCandidates []string) *LiteLLMModelPricing {
-	if len(lookupCandidates) == 0 {
+	return s.lookupIdentifiedInDataLocked(s.pricingData, lookupCandidates)
+}
+
+// lookupIdentifiedInDataLocked 在给定价表上做确定性识别。调用方必须持有 s.mu 读锁。
+func (s *PricingService) lookupIdentifiedInDataLocked(data map[string]*LiteLLMModelPricing, lookupCandidates []string) *LiteLLMModelPricing {
+	if len(lookupCandidates) == 0 || len(data) == 0 {
 		return nil
 	}
 
@@ -1329,7 +1451,7 @@ func (s *PricingService) lookupIdentifiedModelPricingLocked(lookupCandidates []s
 		if candidate == "" {
 			continue
 		}
-		if pricing, ok := s.pricingData[candidate]; ok {
+		if pricing, ok := data[candidate]; ok {
 			return pricing
 		}
 	}
@@ -1338,7 +1460,7 @@ func (s *PricingService) lookupIdentifiedModelPricingLocked(lookupCandidates []s
 	// claude-opus-4-5-20251101 -> claude-opus-4.5-20251101
 	for _, candidate := range lookupCandidates {
 		normalized := strings.ReplaceAll(candidate, "-4-5-", "-4.5-")
-		if pricing, ok := s.pricingData[normalized]; ok {
+		if pricing, ok := data[normalized]; ok {
 			return pricing
 		}
 	}
@@ -1346,7 +1468,7 @@ func (s *PricingService) lookupIdentifiedModelPricingLocked(lookupCandidates []s
 	// 3. 尝试模糊匹配（去掉版本号后缀）
 	// claude-opus-4-5-20251101 -> claude-opus-4.5
 	baseName := s.extractBaseName(lookupCandidates[0])
-	for key, pricing := range s.pricingData {
+	for key, pricing := range data {
 		keyBase := s.extractBaseName(strings.ToLower(key))
 		if keyBase == baseName {
 			return pricing
@@ -1371,6 +1493,21 @@ func (s *PricingService) GetIdentifiedModelPricing(modelName string) *LiteLLMMod
 		return nil
 	}
 	return s.lookupIdentifiedModelPricingLocked(s.buildModelLookupCandidates(modelLower))
+}
+
+// GetIdentifiedCustomModelPricing 在自定义价表中做确定性识别；未配置或未命中返回 nil。
+func (s *PricingService) GetIdentifiedCustomModelPricing(modelName string) *LiteLLMModelPricing {
+	if s == nil {
+		return nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	modelLower := strings.ToLower(strings.TrimSpace(modelName))
+	if modelLower == "" {
+		return nil
+	}
+	return s.lookupIdentifiedInDataLocked(s.customModelPricingData, s.buildModelLookupCandidates(modelLower))
 }
 
 func (s *PricingService) buildModelLookupCandidates(modelLower string) []string {

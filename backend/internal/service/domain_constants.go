@@ -564,6 +564,12 @@ const (
 	// not stop or otherwise change already loaded plugin runtimes.
 	SettingKeyPluginManagementEnabled = "plugin_management_enabled"
 
+	// SettingKeyCustomModelPricingEnabled is an admin-only soft switch. When true,
+	// catalog pricing prefers model_prices_and_context_window_custom.json (deterministic
+	// match) before the normal LiteLLM/fallback path. Group/channel pricing still wins.
+	// Defaults to false. Not exposed in PublicSettings.
+	SettingKeyCustomModelPricingEnabled = "custom_model_pricing_enabled"
+
 	// SettingKeyUpstreamBillingProbeSettings stores the global enable switch and interval
 	// for probing remote Sub2API API-key billing metadata.
 	SettingKeyUpstreamBillingProbeSettings = "upstream_billing_probe_settings"

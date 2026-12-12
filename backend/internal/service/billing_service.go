@@ -124,6 +124,9 @@ type ModelPricing struct {
 	ImageOutputPricePerToken           float64            // 图片输出 token 价格 (USD)
 	ImageOutputPriceExplicit           bool               // 是否由渠道定价显式设定（为 true 时即使 == 0 也不回退）
 	CacheCreation12hPricePerToken      *float64           // OpenAI 12h writes; nil preserves the generic price on existing operator cards.
+	// ApplyDeepSeekPeakSchedule 表示价卡基数为低谷价，计费时按 DeepSeek 官方高峰时段 ×2。
+	// 自定义价表带 off_peak_pricing 时置 true；分组/渠道价卡保持 false。
+	ApplyDeepSeekPeakSchedule bool
 }
 
 func normalizeBillingServiceTier(serviceTier string) string {
@@ -329,6 +332,7 @@ func isDeepSeekProModel(model string) bool {
 type BillingService struct {
 	cfg            *config.Config
 	pricingService *PricingService
+	settingService *SettingService
 	fallbackPrices map[string]*ModelPricing // 硬编码回退价格
 
 	// fallbackWarnSeen 记录已打过 fallback 警告日志的(已小写化)模型名,
@@ -349,6 +353,22 @@ func NewBillingService(cfg *config.Config, pricingService *PricingService) *Bill
 	s.initFallbackPricing()
 
 	return s
+}
+
+// SetSettingService 注入系统设置服务（可选，用于自定义模型价格开关）。
+func (s *BillingService) SetSettingService(settingService *SettingService) {
+	if s == nil {
+		return
+	}
+	s.settingService = settingService
+}
+
+// isCustomModelPricingEnabled 读取管理员开关；未注入设置服务时视为关闭。
+func (s *BillingService) isCustomModelPricingEnabled() bool {
+	if s == nil || s.settingService == nil {
+		return false
+	}
+	return s.settingService.IsCustomModelPricingEnabled(context.Background())
 }
 
 // initFallbackPricing 初始化硬编码回退价格（当动态价格不可用时使用）
@@ -1528,6 +1548,11 @@ func (s *BillingService) HasIdentifiedTokenPricing(model string) bool {
 		return false
 	}
 	if s.pricingService != nil {
+		if s.isCustomModelPricingEnabled() {
+			if pricing := s.pricingService.GetIdentifiedCustomModelPricing(model); pricing != nil && !pricing.TokenPricingAbsent {
+				return true
+			}
+		}
 		// 仅有图片价的条目不能用于 token 计费，口径与 GetModelPricing 保持一致。
 		if pricing := s.pricingService.GetIdentifiedModelPricing(model); pricing != nil && !pricing.TokenPricingAbsent {
 			return true
@@ -1539,7 +1564,14 @@ func (s *BillingService) HasIdentifiedTokenPricing(model string) bool {
 
 // GetModelPricing 获取模型价格配置
 func (s *BillingService) GetModelPricing(model string) (*ModelPricing, error) {
-	return s.getModelPricingAt(model, timezone.Now())
+	pricing, _, err := s.GetModelPricingWithSource(model)
+	return pricing, err
+}
+
+// GetModelPricingWithSource 获取模型价格配置及目录价来源（custom / litellm）。
+// 硬编码兜底仍标为 litellm，以保持 DeepSeek 强制官价与峰谷倍率语义不变。
+func (s *BillingService) GetModelPricingWithSource(model string) (*ModelPricing, string, error) {
+	return s.getModelPricingAtWithSource(model, timezone.Now())
 }
 
 // CacheStoragePricePerTokenHour 返回模型的显式上下文缓存存储单价（每 token 每小时，USD）。
@@ -1557,8 +1589,42 @@ func (s *BillingService) CacheStoragePricePerTokenHour(model string) float64 {
 // getModelPricingAt 保留带计费时点的内部调用接口。DeepSeek 默认低谷价
 // 仅由模型决定，峰谷倍率由统一计费入口按请求时点处理。
 func (s *BillingService) getModelPricingAt(model string, pricingAt time.Time) (*ModelPricing, error) {
+	pricing, _, err := s.getModelPricingAtWithSource(model, pricingAt)
+	return pricing, err
+}
+
+// getModelPricingAtWithSource 与 getModelPricingAt 相同，额外返回目录价来源。
+func (s *BillingService) getModelPricingAtWithSource(model string, pricingAt time.Time) (*ModelPricing, string, error) {
 	// 标准化模型名称（转小写）
 	model = strings.ToLower(model)
+
+	// 0. 自定义价表优先（管理员开关 + 确定性命中）
+	if s.isCustomModelPricingEnabled() && s.pricingService != nil {
+		customPricing := s.pricingService.GetIdentifiedCustomModelPricing(model)
+		if customPricing != nil && customPricing.TokenPricingAbsent {
+			customPricing = nil
+		}
+		if customPricing != nil {
+			// 自定义命中：不强制内置 USD 官价。若带 off_peak_pricing，则以低谷价为价卡基数，
+			// 高峰由 calculateTokenCost 按 DeepSeek 官方时段 ×2。
+			mp := s.liteLLMToModelPricing(model, customPricing)
+			if customPricing.HasOffPeakPricing {
+				if customPricing.OffPeakInputCostPerToken > 0 {
+					mp.InputPricePerToken = customPricing.OffPeakInputCostPerToken
+				}
+				if customPricing.OffPeakOutputCostPerToken > 0 {
+					mp.OutputPricePerToken = customPricing.OffPeakOutputCostPerToken
+				}
+				if customPricing.OffPeakCacheReadCostPerToken > 0 {
+					mp.CacheReadPricePerToken = customPricing.OffPeakCacheReadCostPerToken
+				}
+				mp.ApplyDeepSeekPeakSchedule = isDeepSeekModel(model)
+			}
+			return s.applyModelSpecificPricingPolicyEx(
+				model, mp, false, pricingAt,
+			), PricingSourceCustom, nil
+		}
+	}
 
 	// 1. 优先从动态价格服务获取
 	if s.pricingService != nil {
@@ -1572,35 +1638,12 @@ func (s *BillingService) getModelPricingAt(model string, pricingAt time.Time) (*
 			litellmPricing = nil
 		}
 		if litellmPricing != nil {
-			// 启用 5m/1h 分类计费的条件：
-			// 1. 存在 1h 价格
-			// 2. 1h 价格 > 5m 价格（防止 LiteLLM 数据错误导致少收费）
-			price5m := litellmPricing.CacheCreationInputTokenCost
-			price1h := litellmPricing.CacheCreationInputTokenCostAbove1hr
-			enableBreakdown := price1h > 0 && price1h > price5m
-			return s.applyModelSpecificPricingPolicyEx(model, &ModelPricing{
-				priceOverrides:                     litellmPricing.priceOverrides,
-				InputPricePerToken:                 litellmPricing.InputCostPerToken,
-				InputPricePerTokenPriority:         litellmPricing.InputCostPerTokenPriority,
-				OutputPricePerToken:                litellmPricing.OutputCostPerToken,
-				OutputPricePerTokenPriority:        litellmPricing.OutputCostPerTokenPriority,
-				CacheCreationPriceExplicit:         (openai.IsGPT6SolOrLunaModelSpelling(model) || openai.IsGPT61SolModelSpelling(model) || openai.IsGPT61TerraModelSpelling(model) || openai.GPT62ModelID(model) != "") && litellmPricing.CacheCreationInputTokenCostExplicit,
-				CacheCreationPricePerToken:         litellmPricing.CacheCreationInputTokenCost,
-				CacheCreationPricePerTokenPriority: litellmPricing.CacheCreationInputTokenCostPriority,
-				CacheReadPricePerToken:             litellmPricing.CacheReadInputTokenCost,
-				CacheReadPricePerTokenPriority:     litellmPricing.CacheReadInputTokenCostPriority,
-				CacheCreation5mPrice:               price5m,
-				CacheCreation1hPrice:               price1h,
-				SupportsCacheBreakdown:             enableBreakdown,
-				LongContextInputThreshold:          litellmPricing.LongContextInputTokenThreshold,
-				// xAI 的长上下文阈值语义为"达到即进高档"（LiteLLM 同口径），其余提供商为严格大于。
-				LongContextThresholdInclusive: strings.EqualFold(litellmPricing.LiteLLMProvider, "xai"),
-				LongContextInputMultiplier:    litellmPricing.LongContextInputCostMultiplier,
-				LongContextOutputMultiplier:   litellmPricing.LongContextOutputCostMultiplier,
-				ImageInputPricePerToken:       litellmPricing.InputCostPerImageToken,
-				ImageCacheReadPricePerToken:   litellmPricing.CacheReadInputImageTokenCost,
-				ImageOutputPricePerToken:      litellmPricing.OutputCostPerImageToken,
-			}, true, pricingAt), nil
+			return s.applyModelSpecificPricingPolicyEx(
+				model,
+				s.liteLLMToModelPricing(model, litellmPricing),
+				true,
+				pricingAt,
+			), PricingSourceLiteLLM, nil
 		}
 	}
 
@@ -1612,10 +1655,46 @@ func (s *BillingService) getModelPricingAt(model string, pricingAt time.Time) (*
 		if _, seen := s.fallbackWarnSeen.LoadOrStore(model, struct{}{}); !seen {
 			log.Printf("[Billing] Using fallback pricing for model: %s", model)
 		}
-		return s.applyModelSpecificPricingPolicyEx(model, fallback, true, pricingAt), nil
+		return s.applyModelSpecificPricingPolicyEx(model, fallback, true, pricingAt), PricingSourceLiteLLM, nil
 	}
 
-	return nil, fmt.Errorf("%w for model: %s", ErrModelPricingUnavailable, model)
+	return nil, PricingSourceFallback, fmt.Errorf("%w for model: %s", ErrModelPricingUnavailable, model)
+}
+
+// liteLLMToModelPricing 将 LiteLLM 价表条目转为计费用 ModelPricing。
+func (s *BillingService) liteLLMToModelPricing(model string, litellmPricing *LiteLLMModelPricing) *ModelPricing {
+	if litellmPricing == nil {
+		return nil
+	}
+	// 启用 5m/1h 分类计费的条件：
+	// 1. 存在 1h 价格
+	// 2. 1h 价格 > 5m 价格（防止 LiteLLM 数据错误导致少收费）
+	price5m := litellmPricing.CacheCreationInputTokenCost
+	price1h := litellmPricing.CacheCreationInputTokenCostAbove1hr
+	enableBreakdown := price1h > 0 && price1h > price5m
+	return &ModelPricing{
+		priceOverrides:                     litellmPricing.priceOverrides,
+		InputPricePerToken:                 litellmPricing.InputCostPerToken,
+		InputPricePerTokenPriority:         litellmPricing.InputCostPerTokenPriority,
+		OutputPricePerToken:                litellmPricing.OutputCostPerToken,
+		OutputPricePerTokenPriority:        litellmPricing.OutputCostPerTokenPriority,
+		CacheCreationPriceExplicit:         (openai.IsGPT6SolOrLunaModelSpelling(model) || openai.IsGPT61SolModelSpelling(model) || openai.IsGPT61TerraModelSpelling(model) || openai.GPT62ModelID(model) != "") && litellmPricing.CacheCreationInputTokenCostExplicit,
+		CacheCreationPricePerToken:         litellmPricing.CacheCreationInputTokenCost,
+		CacheCreationPricePerTokenPriority: litellmPricing.CacheCreationInputTokenCostPriority,
+		CacheReadPricePerToken:             litellmPricing.CacheReadInputTokenCost,
+		CacheReadPricePerTokenPriority:     litellmPricing.CacheReadInputTokenCostPriority,
+		CacheCreation5mPrice:               price5m,
+		CacheCreation1hPrice:               price1h,
+		SupportsCacheBreakdown:             enableBreakdown,
+		LongContextInputThreshold:          litellmPricing.LongContextInputTokenThreshold,
+		// xAI 的长上下文阈值语义为"达到即进高档"（LiteLLM 同口径），其余提供商为严格大于。
+		LongContextThresholdInclusive: strings.EqualFold(litellmPricing.LiteLLMProvider, "xai"),
+		LongContextInputMultiplier:    litellmPricing.LongContextInputCostMultiplier,
+		LongContextOutputMultiplier:   litellmPricing.LongContextOutputCostMultiplier,
+		ImageInputPricePerToken:       litellmPricing.InputCostPerImageToken,
+		ImageCacheReadPricePerToken:   litellmPricing.CacheReadInputImageTokenCost,
+		ImageOutputPricePerToken:      litellmPricing.OutputCostPerImageToken,
+	}
 }
 
 // GetModelPricingWithChannel 获取模型定价，渠道配置的价格覆盖默认值。
@@ -1800,11 +1879,14 @@ func (s *BillingService) calculateTokenCost(resolved *ResolvedPricing, input Cos
 	// 内部已强制过）；分组/渠道自定义定价保留运营者配置，不强制覆盖官方价。
 	pricing = s.applyModelSpecificPricingPolicyEx(input.Model, pricing, resolved.Source == PricingSourceLiteLLM, pricingAt)
 
-	// DeepSeek 模型默认价卡按官方峰谷口径调整：高峰时段（01:00–04:00 与
+	// DeepSeek 模型价卡按官方峰谷口径调整：高峰时段（01:00–04:00 与
 	// 06:00–10:00 UTC，仅工作日；北京时间周末全天低谷）按 2× 低谷价计费。
-	// 仅作用于默认价卡（Source=LiteLLM，无分组/渠道自定义定价）——分组/渠道
-	// 自定义定价及 override_file 显式覆盖的字段不叠加。先克隆再乘，避免污染共享价卡。
-	if resolved.Source == PricingSourceLiteLLM && isDeepSeekModel(input.Model) {
+	// 作用于默认价卡（Source=LiteLLM）以及带 off_peak_pricing 的自定义价卡
+	// （ApplyDeepSeekPeakSchedule）。分组/渠道自定义定价不叠加。
+	applyDeepSeekPeak := (resolved.Source == PricingSourceLiteLLM ||
+		(resolved.Source == PricingSourceCustom && pricing.ApplyDeepSeekPeakSchedule)) &&
+		isDeepSeekModel(input.Model)
+	if applyDeepSeekPeak {
 		if mult := deepseekPeakMultiplierAt(pricingAt); mult > 1 {
 			cloned := *pricing
 			if !cloned.priceOverrides.input {

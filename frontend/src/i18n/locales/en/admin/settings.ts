@@ -6,12 +6,23 @@ export default {
         general: 'General',
         agreement: 'Agreement',
         features: 'Feature Switches',
+        models: 'Models',
         security: 'Security',
         users: 'Users',
         gateway: 'Gateway',
         email: 'Email',
         backup: 'Backup',
         payment: 'Payment',
+      },
+      models: {
+        customPricing: {
+          title: 'Custom Model Pricing',
+          description:
+            'When enabled, catalog pricing prefers model_prices_and_context_window_custom.json; unmatched models fall back to the default catalog. Group/channel pricing still takes precedence.',
+          enabled: 'Use custom model pricing',
+          enabledHint:
+            'Off by default. A custom hit uses top-level rates as-is and skips built-in DeepSeek official-rate force and peak multipliers.',
+        },
       },
       features: {
         channelMonitor: {

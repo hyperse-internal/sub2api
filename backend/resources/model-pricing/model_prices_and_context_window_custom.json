@@ -1,0 +1,662 @@
+{
+  "deepseek-chat": {
+    "cache_read_input_token_cost": 4e-08,
+    "deprecation_date": "2026-07-24",
+    "deprecation_source": "https://api-docs.deepseek.com/updates",
+    "input_cost_per_token": 2e-06,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 131072,
+    "max_output_tokens": 8192,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "successor_model": "deepseek-v4-flash",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-coder": {
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 128000,
+    "max_output_tokens": 4096,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_tool_choice": true,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-flash": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": true,
+    "supports_web_search": true
+  },
+  "deepseek-flash-latest": {
+    "alias_of": "deepseek-flash"
+  },
+  "deepseek-pro-latest": {
+    "alias_of": "deepseek-v4-pro"
+  },
+  "deepseek-r1": {
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 65536,
+    "max_output_tokens": 8192,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_tool_choice": true,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-reasoner": {
+    "cache_read_input_token_cost": 4e-08,
+    "deprecation_date": "2026-07-24",
+    "deprecation_source": "https://api-docs.deepseek.com/updates",
+    "input_cost_per_token": 2e-06,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 131072,
+    "max_output_tokens": 65536,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "successor_model": "deepseek-v4-flash",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_function_calling": false,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": false,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": false,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-v3": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 65536,
+    "max_output_tokens": 8192,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_tool_choice": true,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-v3-2-251201": {
+    "input_cost_per_token": 2e-06,
+    "litellm_provider": "volcengine",
+    "max_input_tokens": 98304,
+    "max_output_tokens": 32768,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_tool_choice": true,
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-v3.2": {
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 163840,
+    "max_output_tokens": 163840,
+    "mode": "chat",
+    "output_cost_per_token": 8e-06,
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_tool_choice": true,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "deepseek-v4-flash": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "deprecation_date": "2026-09-10",
+    "deprecation_source": "https://api-docs.deepseek.com/updates#deepseek-v41-flash-release",
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "successor_model": "deepseek-flash",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": true,
+    "supports_web_search": true
+  },
+  "deepseek-v4.1-flash": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (same rates as deepseek-v4-flash; CNY/MTok numeric values in USD fields)",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": true,
+    "supports_web_search": true
+  },
+  "deepseek-v4.1-flash-1017": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (same rates as deepseek-v4-flash; CNY/MTok numeric values in USD fields)",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": true,
+    "supports_web_search": true
+  },
+  "deepseek-v4-flash-vision-exp": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 4e-08,
+    "deprecation_date": "2026-09-10",
+    "deprecation_source": "https://api-docs.deepseek.com/updates#deepseek-v41-flash-release",
+    "input_cost_per_token": 2e-06,
+    "input_cost_per_token_cache_hit": 4e-08,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 2e-08,
+      "input_cost_per_token": 1e-06,
+      "output_cost_per_token": 4e-06,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 8e-06,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "successor_model": "deepseek-flash",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": true,
+    "supports_web_search": true
+  },
+  "deepseek-v4-pro": {
+    "cache_creation_input_token_cost": 0.0,
+    "cache_read_input_token_cost": 3e-07,
+    "input_cost_per_token": 9e-06,
+    "input_cost_per_token_cache_hit": 3e-07,
+    "litellm_provider": "deepseek",
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat",
+    "off_peak_pricing": {
+      "cache_read_input_token_cost": 1.5e-07,
+      "input_cost_per_token": 4.5e-06,
+      "output_cost_per_token": 1.35e-05,
+      "windows": [
+        {
+          "hours_utc": [
+            "00:00-01:00",
+            "04:00-06:00",
+            "10:00-00:00"
+          ],
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "hours_utc": "00:00-00:00",
+          "weekdays": [
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    "output_cost_per_token": 2.7e-05,
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ (CNY/MTok numeric values in USD fields)",
+    "supported_endpoints": [
+      "/v1/chat/completions"
+    ],
+    "supports_assistant_prefill": true,
+    "supports_function_calling": true,
+    "supports_native_streaming": true,
+    "supports_parallel_function_calling": true,
+    "supports_prompt_caching": true,
+    "supports_reasoning": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": false,
+    "supports_web_search": true
+  }
+}

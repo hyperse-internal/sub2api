@@ -7902,6 +7902,37 @@
 
         </div><!-- /Tab: Features -->
 
+        <!-- Tab: Models (模型设置) -->
+        <div v-show="activeTab === 'models'" class="space-y-6">
+          <div class="card">
+            <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t('admin.settings.models.customPricing.title') }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ t('admin.settings.models.customPricing.description') }}
+              </p>
+            </div>
+            <div class="space-y-5 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {{ t('admin.settings.models.customPricing.enabled') }}
+                  </label>
+                  <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{ t('admin.settings.models.customPricing.enabledHint') }}
+                  </p>
+                </div>
+                <Toggle
+                  v-model="form.custom_model_pricing_enabled"
+                  data-testid="custom-model-pricing-toggle"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /Tab: Models -->
+
         <!-- Tab: Email -->
         <!-- Tab: Payment -->
         <div v-show="activeTab === 'payment'" class="space-y-6">
@@ -9085,6 +9116,7 @@ type SettingsTab =
   | "general"
   | "agreement"
   | "features"
+  | "models"
   | "security"
   | "users"
   | "gateway"
@@ -9096,6 +9128,7 @@ const settingsTabs = [
   { key: "general" as SettingsTab, icon: "home" as const },
   { key: "agreement" as SettingsTab, icon: "document" as const },
   { key: "features" as SettingsTab, icon: "bolt" as const },
+  { key: "models" as SettingsTab, icon: "cube" as const },
   { key: "security" as SettingsTab, icon: "shield" as const },
   { key: "users" as SettingsTab, icon: "user" as const },
   { key: "gateway" as SettingsTab, icon: "server" as const },
@@ -10058,6 +10091,8 @@ const form = reactive<SettingsForm>({
   model_plaza_description: '',
   // Plugin management menu visibility; plugin runtime is unaffected.
   plugin_management_enabled: false,
+  // Custom model pricing catalog switch
+  custom_model_pricing_enabled: false,
   // Affiliate (邀请返利) feature switch
   affiliate_enabled: false,
   // Allow user view error requests
@@ -11794,6 +11829,8 @@ async function saveSettings() {
       model_plaza_require_auth: form.model_plaza_require_auth,
       model_plaza_description: form.model_plaza_description,
       plugin_management_enabled: form.plugin_management_enabled,
+      // Custom model pricing catalog switch
+      custom_model_pricing_enabled: form.custom_model_pricing_enabled,
       // Affiliate (邀请返利) feature switch
       affiliate_enabled: form.affiliate_enabled,
       allow_user_view_error_requests: form.allow_user_view_error_requests,

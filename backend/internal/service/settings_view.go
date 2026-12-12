@@ -227,6 +227,9 @@ type SystemSettings struct {
 	ModelPlazaDescription   string `json:"model_plaza_description"`
 	PluginManagementEnabled bool   `json:"plugin_management_enabled"`
 
+	// Custom model pricing catalog switch (admin-only; prefer custom.json over LiteLLM)
+	CustomModelPricingEnabled bool `json:"custom_model_pricing_enabled"`
+
 	// Claude Code version check
 	MinClaudeCodeVersion string
 	MaxClaudeCodeVersion string

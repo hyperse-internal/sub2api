@@ -363,6 +363,9 @@ type UpdateSettingsRequest struct {
 	// Plugin management menu visibility switch; plugin runtime is unaffected.
 	PluginManagementEnabled *bool `json:"plugin_management_enabled"`
 
+	// Custom model pricing catalog switch (prefer custom.json over LiteLLM).
+	CustomModelPricingEnabled *bool `json:"custom_model_pricing_enabled"`
+
 	// Affiliate (邀请返利) feature switch
 	AffiliateEnabled *bool `json:"affiliate_enabled"`
 
@@ -2016,6 +2019,12 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 			}
 			return previousSettings.PluginManagementEnabled
 		}(),
+		CustomModelPricingEnabled: func() bool {
+			if req.CustomModelPricingEnabled != nil {
+				return *req.CustomModelPricingEnabled
+			}
+			return previousSettings.CustomModelPricingEnabled
+		}(),
 		AffiliateEnabled: func() bool {
 			if req.AffiliateEnabled != nil {
 				return *req.AffiliateEnabled
@@ -2458,6 +2467,8 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		ModelPlazaRequireAuth:   updatedSettings.ModelPlazaRequireAuth,
 		ModelPlazaDescription:   updatedSettings.ModelPlazaDescription,
 		PluginManagementEnabled: updatedSettings.PluginManagementEnabled,
+
+		CustomModelPricingEnabled: updatedSettings.CustomModelPricingEnabled,
 
 		AffiliateEnabled: updatedSettings.AffiliateEnabled,
 
