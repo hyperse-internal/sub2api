@@ -51,7 +51,7 @@
 
         <!-- Pelican Benchmark (测智) — right of Model Plaza -->
         <router-link
-          v-if="user"
+          v-if="user && pelicanBenchmarkEnabled"
           to="/pelican-benchmark"
           :title="t('nav.pelicanBenchmark')"
           :aria-label="t('nav.pelicanBenchmark')"
@@ -294,6 +294,7 @@ const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
 const contactInfo = computed(() => appStore.contactInfo)
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
+const pelicanBenchmarkEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.pelicanBenchmark))
 const avatarUrl = computed(() => user.value?.avatar_url?.trim() || '')
 const availableBalance = computed(() => Number(user.value?.balance || 0))
 const frozenBalance = computed(() => Number(user.value?.frozen_balance || 0))

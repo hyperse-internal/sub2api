@@ -244,6 +244,8 @@ export interface PublicSettings {
   builtin_home_enabled: boolean
   compact_home_enabled: boolean
   hide_ccs_import_button: boolean
+  /** When false, hide header「测智」and block /pelican-benchmark. Default true. */
+  pelican_benchmark_enabled: boolean
   payment_enabled: boolean
   risk_control_enabled: boolean
   table_default_page_size: number

@@ -119,6 +119,11 @@ export const FeatureFlags = {
     mode: 'opt-in',
     label: 'Model Plaza',
   }),
+  pelicanBenchmark: defineFlag({
+    key: 'pelican_benchmark_enabled',
+    mode: 'opt-out',
+    label: 'Pelican Benchmark',
+  }),
   pluginManagement: defineFlag({
     key: 'plugin_management_enabled',
     mode: 'opt-in',

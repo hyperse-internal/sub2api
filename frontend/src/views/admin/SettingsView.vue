@@ -6726,6 +6726,24 @@
                 </div>
                 <Toggle v-model="form.hide_ccs_import_button" />
               </div>
+
+              <!-- Pelican Benchmark (测智) header entry -->
+              <div
+                class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700"
+              >
+                <div>
+                  <label class="font-medium text-gray-900 dark:text-white">{{
+                    t("admin.settings.site.pelicanBenchmarkEnabled")
+                  }}</label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.site.pelicanBenchmarkEnabledHint") }}
+                  </p>
+                </div>
+                <Toggle
+                  v-model="form.pelican_benchmark_enabled"
+                  data-testid="pelican-benchmark-enabled-toggle"
+                />
+              </div>
             </div>
           </div>
 
@@ -9842,6 +9860,7 @@ const form = reactive<SettingsForm>({
   compact_home_enabled: false,
   backend_mode_enabled: false,
   hide_ccs_import_button: false,
+  pelican_benchmark_enabled: true,
   payment_enabled: false,
   risk_control_enabled: false,
   cyber_policy_user_allowlist: "",
@@ -11553,6 +11572,7 @@ async function saveSettings() {
       compact_home_enabled: form.compact_home_enabled,
       backend_mode_enabled: form.backend_mode_enabled,
       hide_ccs_import_button: form.hide_ccs_import_button,
+      pelican_benchmark_enabled: form.pelican_benchmark_enabled,
       table_default_page_size: form.table_default_page_size,
       table_page_size_options: form.table_page_size_options,
       custom_menu_items: form.custom_menu_items,

@@ -78,6 +78,7 @@ func (h *SettingHandler) GetPublicSettings(c *gin.Context) {
 		BuiltinHomeEnabled:                  settings.BuiltinHomeEnabled,
 		CompactHomeEnabled:                  settings.CompactHomeEnabled,
 		HideCcsImportButton:                 settings.HideCcsImportButton,
+		PelicanBenchmarkEnabled:             settings.PelicanBenchmarkEnabled,
 		PurchaseSubscriptionEnabled:         settings.PurchaseSubscriptionEnabled,
 		PurchaseSubscriptionURL:             settings.PurchaseSubscriptionURL,
 		TableDefaultPageSize:                settings.TableDefaultPageSize,

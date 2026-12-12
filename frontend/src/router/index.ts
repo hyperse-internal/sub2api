@@ -945,6 +945,29 @@ router.beforeEach(async (to, _from, next) => {
       next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
       return
     }
+    // 测智：受站点设置 pelican_benchmark_enabled 控制（默认开；显式 false 时拦截）
+    if (to.path === '/pelican-benchmark') {
+      if (!appStore.publicSettingsLoaded) {
+        try {
+          await appStore.fetchPublicSettings()
+        } catch (error) {
+          console.warn('Failed to load public settings in route guard', error)
+        }
+      }
+      if (
+        appStore.publicSettingsLoaded &&
+        appStore.cachedPublicSettings?.pelican_benchmark_enabled === false
+      ) {
+        next(
+          authStore.isAuthenticated
+            ? authStore.isAdmin
+              ? '/admin/dashboard'
+              : '/dashboard'
+            : '/home'
+        )
+        return
+      }
+    }
     // Model Plaza:公开路由但受「启用开关 + 可选强制登录」双重控制(后端同口径 fail-closed)
     if (to.path === '/model-plaza') {
       if (!appStore.publicSettingsLoaded) {

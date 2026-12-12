@@ -734,7 +734,9 @@ export default {
         compactHome: '简洁首页',
         compactHomeHint: '未设置自定义首页内容时，展示简洁的站点信息页面。',
         hideCcsImportButton: '隐藏 CCS 导入按钮',
-        hideCcsImportButtonHint: '启用后将在 API Keys 页面隐藏"导入 CCS"按钮'
+        hideCcsImportButtonHint: '启用后将在 API Keys 页面隐藏"导入 CCS"按钮',
+        pelicanBenchmarkEnabled: '显示测智菜单',
+        pelicanBenchmarkEnabledHint: '关闭后顶部导航不再显示「测智」入口，直接访问测智页面也会被拦截'
       },
       purchase: {
         title: '充值/订阅页面',

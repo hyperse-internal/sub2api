@@ -163,7 +163,7 @@ describe('PlazaModelPricingTable', () => {
   })
 
   it('渠道绝对售价时折扣列展示相对官价比例而非分组 1x', () => {
-    // gpt-6-astra: 售价 $3.06/M vs 官价 $10/M → 0.306 → 四舍五入 1 位小数 0.3x
+    // gpt-6-astra: 售价 $3.06/M vs 官价 $10/M → 0.306 → 四舍五入 2 位小数 0.31x
     const model = tokenModel({
       name: 'gpt-6-astra',
       platform: 'openai',
@@ -188,17 +188,17 @@ describe('PlazaModelPricingTable', () => {
     })
     const wrapper = mountTable([model], 1)
     const rateCell = wrapper.findAll('tbody tr td').at(-1)!
-    expect(rateCell.text()).toBe('0.3x')
+    expect(rateCell.text()).toBe('0.31x')
     expect(rateCell.text()).not.toBe('1x')
     wrapper.unmount()
   })
 
-  it('相对官价倍率四舍五入保留 1 位小数', () => {
-    // 0.244 → 0.2；0.25 → 0.3；0.611 → 0.6
+  it('相对官价倍率四舍五入保留 2 位小数', () => {
+    // 0.244 → 0.24；0.25 → 0.25；0.611 → 0.61
     const cases = [
-      { paid: 2.44e-7, official: 1e-6, want: '0.2x' },
-      { paid: 2.5e-7, official: 1e-6, want: '0.3x' },
-      { paid: 6.11e-7, official: 1e-6, want: '0.6x' }
+      { paid: 2.44e-7, official: 1e-6, want: '0.24x' },
+      { paid: 2.5e-7, official: 1e-6, want: '0.25x' },
+      { paid: 6.11e-7, official: 1e-6, want: '0.61x' }
     ]
     for (const tc of cases) {
       const model = tokenModel({
@@ -805,7 +805,7 @@ describe('PlazaModelPricingTable 分时计价', () => {
     expect(baseCells[1].text()).toContain('$2.40')
     expect(baseCells[7].text()).toContain('0.8x')
 
-    // 夜间时段行:输入 3 × 0.8 × 0.5,倍率 0.4x,标注时段不含时区
+    // 夜间时段行:实付 3 × 0.8 × 0.5；官价同步 ×0.5；相对官价仍为 0.8x
     const nightCells = trs[1].findAll('td')
     expect(nightCells[0].text()).toContain('deepseek-chat')
     expect(nightCells[0].text()).toContain('00:30–08:30')
@@ -815,16 +815,17 @@ describe('PlazaModelPricingTable 分时计价', () => {
     expect(nightCells[1].text()).toContain('$1.20')
     expect(nightCells[2].text()).toContain('$6.00')
     expect(nightCells[3].text()).toContain('$1.50')
-    expect(nightCells[7].text()).toContain('0.4x')
+    expect(nightCells[7].text()).toContain('0.8x')
 
-    // 晚高峰行:3 × 0.8 × 1.2 = 2.88；相对官价 0.96 → 四舍五入 1 位为 1x
+    // 晚高峰行:实付 3 × 0.8 × 1.2 = 2.88；官价 ×1.2；相对官价仍为 0.8x
     const peakCells = trs[2].findAll('td')
     expect(peakCells[0].text()).toContain('18:00–22:00')
     expect(peakCells[1].text()).toContain('$2.88')
-    expect(peakCells[7].text()).toContain('1x')
+    expect(peakCells[7].text()).toContain('0.8x')
 
-    // 官方列不受时段影响
-    expect(nightCells[4].text()).toContain('$3.00')
+    // 官方列与实付同乘时段倍率（同档对比）
+    expect(nightCells[4].text()).toContain('$1.50')
+    expect(peakCells[4].text()).toContain('$3.60')
   })
 
   it('仅工作日生效时时段行带工作日前缀,tooltip 换用周末回落文案', () => {
@@ -855,9 +856,9 @@ describe('PlazaModelPricingTable 分时计价', () => {
     const nightCells = wrapper.findAll('tbody tr')[1].findAll('td')
     const title = nightCells[0].find('[title*="modelPlaza.table.timePricingRowHint"]').attributes('title')
     expect(title).toContain('modelPlaza.table.timePricingRowHintPeak')
-    // 行内数字仍是 基础倍率 × 时段倍率(0.8 × 0.5),高峰只进披露不进价格
+    // 行内数字仍是 基础倍率 × 时段倍率(0.8 × 0.5),高峰只进披露不进价格；相对官价与平时一致
     expect(nightCells[1].text()).toContain('$1.20')
-    expect(nightCells[7].text()).toContain('0.4x')
+    expect(nightCells[7].text()).toContain('0.8x')
   })
 
   it('分组未启用高峰(peakWindow 缺省)时 tooltip 不含高峰披露', () => {

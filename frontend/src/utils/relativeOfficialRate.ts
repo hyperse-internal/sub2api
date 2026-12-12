@@ -1,6 +1,6 @@
 /**
  * 相对官价折扣：与模型广场倍率列同一口径。
- * 相对官价 = (渠道基础档输入价 × 生效分组/专属倍率) ÷ 官方输入价，四舍五入 1 位小数。
+ * 相对官价 = (渠道基础档输入价 × 生效分组/专属倍率) ÷ 官方输入价，四舍五入 2 位小数。
  */
 
 import type { PlazaModel } from '@/api/modelPlaza'
@@ -57,7 +57,7 @@ export function vsOfficialWithRate(m: PlazaModel, rate: number): number | null {
   if (paid == null || officialInput == null || !(officialInput > 0)) return null
   const ratio = (paid * rate) / officialInput
   if (!Number.isFinite(ratio) || ratio <= 0) return null
-  return Math.round(ratio * 10) / 10
+  return Math.round(ratio * 100) / 100
 }
 
 /** 聚合分组内 token 模型的相对官价区间；无有效比值返回 null。 */

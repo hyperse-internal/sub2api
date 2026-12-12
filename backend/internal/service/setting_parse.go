@@ -206,6 +206,9 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 		// Subscription feature (default enabled; opt-out)
 		SettingKeySubscriptionEnabled: "true",
 
+		// Pelican Benchmark「测智」(default enabled; opt-out)
+		SettingKeyPelicanBenchmarkEnabled: "true",
+
 		// Model plaza feature (default disabled; opt-in, public unless require_auth)
 		SettingKeyModelPlazaEnabled:       "false",
 		SettingKeyModelPlazaRequireAuth:   "false",
@@ -374,6 +377,7 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 		BuiltinHomeEnabled:                     settings[SettingKeyBuiltinHomeEnabled] == "true",
 		CompactHomeEnabled:                     settings[SettingKeyCompactHomeEnabled] == "true",
 		HideCcsImportButton:                    settings[SettingKeyHideCcsImportButton] == "true",
+		PelicanBenchmarkEnabled:                !isFalseSettingValue(settings[SettingKeyPelicanBenchmarkEnabled]),
 		PurchaseSubscriptionEnabled:            settings[SettingKeyPurchaseSubscriptionEnabled] == "true",
 		PurchaseSubscriptionURL:                strings.TrimSpace(settings[SettingKeyPurchaseSubscriptionURL]),
 		CustomMenuItems:                        settings[SettingKeyCustomMenuItems],

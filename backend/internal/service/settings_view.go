@@ -159,6 +159,7 @@ type SystemSettings struct {
 	BuiltinHomeEnabled          bool
 	CompactHomeEnabled          bool
 	HideCcsImportButton         bool
+	PelicanBenchmarkEnabled     bool
 	PurchaseSubscriptionEnabled bool
 	PurchaseSubscriptionURL     string
 	TableDefaultPageSize        int
@@ -366,6 +367,7 @@ type PublicSettings struct {
 	BuiltinHomeEnabled                  bool
 	CompactHomeEnabled                  bool
 	HideCcsImportButton                 bool
+	PelicanBenchmarkEnabled             bool `json:"pelican_benchmark_enabled"`
 
 	PurchaseSubscriptionEnabled bool
 	PurchaseSubscriptionURL     string
