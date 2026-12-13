@@ -19,6 +19,7 @@ import { i18n, localizeDocsHref } from '~/i18n';
 import {
   replaceSiteUrlPlaceholder,
   SITE_URL_PLACEHOLDER,
+  siteAbsoluteUrl,
 } from '~/lib/site-url';
 
 type CardProps = ComponentProps<typeof Card>;
@@ -51,6 +52,42 @@ function rewriteSiteUrlNodes(node: ReactNode, siteUrl: string): ReactNode {
   });
 }
 
+/** Paths owned by this React Router app (must stay SPA / fumadocs Link). */
+function isWebsiteAppPath(href: string): boolean {
+  const path = href.split(/[?#]/, 1)[0] || '/';
+  if (
+    path === '/tools' ||
+    path.startsWith('/tools/') ||
+    path === '/docs' ||
+    path.startsWith('/docs/') ||
+    path.startsWith('/docs-assets') ||
+    path.startsWith('/docs-api')
+  ) {
+    return true;
+  }
+  for (const lang of i18n.languages) {
+    const prefix = `/${lang}`;
+    if (
+      path === `${prefix}/tools` ||
+      path.startsWith(`${prefix}/tools/`) ||
+      path === `${prefix}/docs` ||
+      path.startsWith(`${prefix}/docs/`)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Go panel paths on the same host (`/login`, `/`, `/image-studio`, …).
+ * fumadocs Link treats bare `/…` as in-app SPA links; those must full-navigate.
+ */
+function isGoPanelPath(href: string): boolean {
+  if (!href.startsWith('/')) return false;
+  return !isWebsiteAppPath(href);
+}
+
 function SiteAwarePre(props: PreProps) {
   const siteUrl = useSiteUrl();
   const DefaultPre =
@@ -78,6 +115,18 @@ function createSiteAwareAnchor(lang: string) {
     if (typeof href === 'string' && href.includes(SITE_URL_PLACEHOLDER)) {
       resolvedHref = replaceSiteUrlPlaceholder(href, siteUrl);
     }
+
+    // Panel paths: plain <a> so the browser leaves the docs SPA (Nginx → Go).
+    // Do not use fumadocs Link / React Router — `/login` would match `:lang?`.
+    if (typeof resolvedHref === 'string' && isGoPanelPath(resolvedHref)) {
+      const panelHref = siteAbsoluteUrl(resolvedHref, siteUrl);
+      return (
+        <a href={panelHref} {...props}>
+          {rewriteSiteUrlNodes(children, siteUrl)}
+        </a>
+      );
+    }
+
     return (
       <DefaultA href={localizeDocsHref(resolvedHref, lang)} {...props}>
         {rewriteSiteUrlNodes(children, siteUrl)}
