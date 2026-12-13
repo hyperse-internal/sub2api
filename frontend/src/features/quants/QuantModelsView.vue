@@ -89,7 +89,7 @@ const caseProduct = ref<'assist' | 'super' | null>(null)
 
             <div class="mt-auto pt-5">
               <p class="rounded-lg bg-gray-50 px-3 py-2.5 text-xs leading-5 text-gray-500 dark:bg-dark-800 dark:text-gray-400">{{ t(`quantModels.products.${product.id}.note`) }}</p>
-              <a :href="`https://www.alphaio.vip/features/${product.slug}`" target="_blank" rel="noopener noreferrer" :aria-label="`${t(`quantModels.products.${product.id}.name`)} · ${t('quantModels.external')}`" class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700">
+              <a :href="`https://quants.alphaio.vip/features/${product.slug}`" target="_blank" rel="noopener noreferrer" :aria-label="`${t(`quantModels.products.${product.id}.name`)} · ${t('quantModels.external')}`" class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700">
                 <span class="text-sm font-semibold text-primary-600 dark:text-primary-400">{{ t('quantModels.details') }}</span>
                 <svg class="h-5 w-5 text-primary-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 dark:text-primary-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path d="M7 17 17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round" />

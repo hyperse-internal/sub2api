@@ -24,7 +24,7 @@ const prices = [
         <h1 class="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-4xl">{{ t('aboutAlphaio.headline') }}</h1>
         <p class="mt-5 max-w-3xl text-base leading-8 text-gray-600 dark:text-gray-300">{{ t('aboutAlphaio.intro') }}</p>
         <div class="mt-6 flex flex-wrap gap-3">
-          <a href="https://www.alphaio.vip/" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700">{{ t('aboutAlphaio.website') }}</a>
+          <a href="https://quants.alphaio.vip/" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700">{{ t('aboutAlphaio.website') }}</a>
           <router-link to="/quant-models" class="rounded-xl border border-primary-200 bg-white px-5 py-3 text-sm font-semibold text-primary-700 dark:border-dark-600 dark:bg-dark-800 dark:text-primary-300">{{ t('aboutAlphaio.models') }}</router-link>
         </div>
         </div>
@@ -84,7 +84,7 @@ const prices = [
           </article>
         </div>
         <p class="section-intro">{{ t('aboutAlphaio.integrationNote') }}</p>
-        <a class="section-link" href="https://www.alphaio.vip/docs" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.docsLink') }}</a>
+        <a class="section-link" href="https://quants.alphaio.vip/docs" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.docsLink') }}</a>
       </section>
 
       <section id="ai" class="ai-section scroll-mt-24">
@@ -123,7 +123,7 @@ const prices = [
         </div>
         </div>
         <p class="section-intro">{{ t('aboutAlphaio.previewNote') }}</p>
-        <a class="section-link" href="https://www.alphaio.vip/features" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.plansLink') }}</a>
+        <a class="section-link" href="https://quants.alphaio.vip/features" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.plansLink') }}</a>
       </section>
 
       <section id="service" class="scroll-mt-24">
@@ -135,13 +135,13 @@ const prices = [
             <p>{{ t('aboutAlphaio.supportBody') }}</p>
             <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-800 dark:text-gray-200"><span>QQ · 953262712</span><a href="mailto:hi@alphaio.vip" class="underline underline-offset-4">hi@alphaio.vip</a></div>
             <p>{{ t('aboutAlphaio.supportLimit') }}</p>
-            <a class="section-link" href="https://www.alphaio.vip/contact" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.contact') }}</a>
+            <a class="section-link" href="https://quants.alphaio.vip/contact" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.contact') }}</a>
           </article>
           <article class="service-column">
             <h3>{{ t('aboutAlphaio.documentationTitle') }}</h3>
             <p>{{ t('aboutAlphaio.documentationBody') }}</p>
             <p>{{ t('aboutAlphaio.documentationLimit') }}</p>
-            <a class="section-link" href="https://www.alphaio.vip/docs" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.docsLink') }}</a>
+            <a class="section-link" href="https://quants.alphaio.vip/docs" target="_blank" rel="noopener noreferrer">{{ t('aboutAlphaio.docsLink') }}</a>
           </article>
         </div>
       </section>
@@ -160,8 +160,8 @@ const prices = [
         <p>{{ t('aboutAlphaio.disclaimer') }}</p>
         <p>{{ t('aboutAlphaio.source') }}</p>
         <div class="mt-3 flex flex-wrap gap-5">
-          <a href="https://www.alphaio.vip/docs/agreement" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{{ t('aboutAlphaio.agreement') }}</a>
-          <a href="https://www.alphaio.vip/faq" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{{ t('aboutAlphaio.faq') }}</a>
+          <a href="https://quants.alphaio.vip/docs/agreement" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{{ t('aboutAlphaio.agreement') }}</a>
+          <a href="https://quants.alphaio.vip/faq" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{{ t('aboutAlphaio.faq') }}</a>
         </div>
       </footer>
     </div>

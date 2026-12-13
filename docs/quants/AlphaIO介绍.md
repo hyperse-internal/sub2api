@@ -84,7 +84,7 @@ AlphaIO 是围绕 A 股研究提供量化模型、数据接口、可视化预览
 | 方式 | 已核实的入口 | 适合场景 | 主要约束 |
 | --- | --- | --- | --- |
 | 网页工作区 | 功能详情、Demo、GraphiQL | 浏览、筛选、理解字段和调试查询 | 权限、预览窗口和额度仍生效 |
-| Shop GraphQL | `POST https://www.alphaio.vip/shop-api` | 自建脚本、灵活选择字段与查询条件 | 登录 Token、`channel`，处理 GraphQL `errors` |
+| Shop GraphQL | `POST https://quants.alphaio.vip/shop-api` | 自建脚本、灵活选择字段与查询条件 | 登录 Token、`channel`，处理 GraphQL `errors` |
 | RESTful | 日线示例：`POST https://oss.alphaio.vip/api/query/daily` | 常规 HTTP 集成与跨语言调用 | 严格使用接口对应路径、参数和 `columns` |
 | MCP | `https://oss.alphaio.vip/api/mcp` | 外部 AI Agent 调用授权工具 | Streamable HTTP，不能绕过订阅和限流 |
 
@@ -248,15 +248,15 @@ Hermes 页面列出 50 / 200 / 1000 次包，支持叠加购买；界面说明�
 
 | 编号 | 页面 | 本文使用内容 |
 | --- | --- | --- |
-| S1 | [官网首页](https://www.alphaio.vip/) | 定位、配额理念、GraphQL 与 Demo |
-| S2 | [功能大厅](https://www.alphaio.vip/features) | 八研究域、商品标识、状态、起价、特色工具 |
-| S3 | [开发者中心](https://www.alphaio.vip/docs) | 40 个 API 入口、MCP、Skill、客户端支持、售后面板 |
-| S4 | [日线 API 文档](https://www.alphaio.vip/docs?doc=api-quantsDailies--daily) | GraphQL/RESTful、参数、字段单位、配额；通过文档目录打开核实 |
-| S5 | [Shop GraphQL 接入](https://www.alphaio.vip/docs?doc=shop-graphql) | Endpoint、Token、Channel、错误处理、示例 |
-| S6 | [基础数据 VIP](https://www.alphaio.vip/features/data_basic_vip)、[基础包方案页](https://www.alphaio.vip/checkout/data_basic_vip)、[情绪连板包](https://www.alphaio.vip/features/data_limit_pro)、[筹码包](https://www.alphaio.vip/features/data_intraday_pro) | 范围、子 API、共享配额、价格周期及支付入口 |
-| S7 | [AI 每日总结文档](https://www.alphaio.vip/docs?doc=api-aiDailyBriefPortal--ai_daily_brief) | LLM、五段式总结、月卡与交付协议 |
-| S8 | [Hermes 产品](https://www.alphaio.vip/features/hermes_agent)、[Hermes API](https://www.alphaio.vip/docs?doc=api-hermesAgentAnalyze--hermes_agent) | 五维评分、异步任务、按次扣费与次数包 |
-| S9 | [智T·QMT](https://www.alphaio.vip/features/follow_t_qmt) | Worker、QMT、飞书、槽位及待上线提示；其他特色工具概览依据 S2 |
-| S10 | [联系我们](https://www.alphaio.vip/contact) | QQ、邮箱、服务时段和支持范围 |
-| S11 | [FAQ](https://www.alphaio.vip/faq) | 定位、试用、预览与单品开通说明 |
-| S12 | [服务使用与风险告知协议](https://www.alphaio.vip/docs/agreement) | v1.3、更新日期、服务边界、退款和使用限制 |
+| S1 | [官网首页](https://quants.alphaio.vip/) | 定位、配额理念、GraphQL 与 Demo |
+| S2 | [功能大厅](https://quants.alphaio.vip/features) | 八研究域、商品标识、状态、起价、特色工具 |
+| S3 | [开发者中心](https://quants.alphaio.vip/docs) | 40 个 API 入口、MCP、Skill、客户端支持、售后面板 |
+| S4 | [日线 API 文档](https://quants.alphaio.vip/docs?doc=api-quantsDailies--daily) | GraphQL/RESTful、参数、字段单位、配额；通过文档目录打开核实 |
+| S5 | [Shop GraphQL 接入](https://quants.alphaio.vip/docs?doc=shop-graphql) | Endpoint、Token、Channel、错误处理、示例 |
+| S6 | [基础数据 VIP](https://quants.alphaio.vip/features/data_basic_vip)、[基础包方案页](https://quants.alphaio.vip/checkout/data_basic_vip)、[情绪连板包](https://quants.alphaio.vip/features/data_limit_pro)、[筹码包](https://quants.alphaio.vip/features/data_intraday_pro) | 范围、子 API、共享配额、价格周期及支付入口 |
+| S7 | [AI 每日总结文档](https://quants.alphaio.vip/docs?doc=api-aiDailyBriefPortal--ai_daily_brief) | LLM、五段式总结、月卡与交付协议 |
+| S8 | [Hermes 产品](https://quants.alphaio.vip/features/hermes_agent)、[Hermes API](https://quants.alphaio.vip/docs?doc=api-hermesAgentAnalyze--hermes_agent) | 五维评分、异步任务、按次扣费与次数包 |
+| S9 | [智T·QMT](https://quants.alphaio.vip/features/follow_t_qmt) | Worker、QMT、飞书、槽位及待上线提示；其他特色工具概览依据 S2 |
+| S10 | [联系我们](https://quants.alphaio.vip/contact) | QQ、邮箱、服务时段和支持范围 |
+| S11 | [FAQ](https://quants.alphaio.vip/faq) | 定位、试用、预览与单品开通说明 |
+| S12 | [服务使用与风险告知协议](https://quants.alphaio.vip/docs/agreement) | v1.3、更新日期、服务边界、退款和使用限制 |

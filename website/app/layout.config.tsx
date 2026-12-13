@@ -18,7 +18,7 @@ export const siteConfig = {
    * Console shares the docs Nginx origin. Prefer `getSiteUrl()` / `useSiteUrl()`
    * for absolute links; same-origin paths like `/login` work without a host.
    */
-  quantModelsUrl: 'https://www.alphaio.vip/',
+  quantModelsUrl: 'https://quants.alphaio.vip/',
   /** Console `/legal/<id>` pages (see repo `docs/protocol/`). */
   legalLinks: [
     { id: 'privacy', en: 'Privacy Policy', cn: '隐私政策' },
