@@ -1,23 +1,135 @@
 ---
 title: Cursor
 icon: MousePointer2
-description: Add a custom model in Cursor and set the AlphaIO API Key and Base URL.
+description: Proxy Cursor through Cursor-BYOK-Next to AlphaIO and avoid slow overseas relay.
 ---
 
-## Add a model
+When you wire a third-party provider directly in Cursor (custom model + Override Base URL), traffic often goes to Cursor’s overseas service first, then back to your provider—latency gets worse.
 
-Confirm the target model is available in the AlphaIO console, open Cursor **Settings → Models**, and click **Add Custom Model** to add the model ID. `deepseek-v4.1-flash` in screenshots is only an example; use the current model list.
+Install [Cursor-BYOK-Next](https://github.com/sandogeek/cursor-byok-next) so a local proxy takes over Cursor traffic and sends requests **straight** to AlphaIO (or another OpenAI-compatible provider).
 
-![Cursor Models — add custom model](/docs/assets/cursor-models.png)
+Order of setup: **download → init CA → add provider → enable Cursor takeover → enable and pick the model in Cursor → restart both apps and verify**.
 
-## Enter the key
+Before you start, [register](/docs/account/register) and [create an API Key](/docs/billing/topup) in the console.
 
-Open **API Keys** settings, enable **OpenAI API Key**, and paste the full AlphaIO API Key. Also enable **Override OpenAI Base URL** and enter the OpenAI-compatible URL currently provided by the site. If the client needs a full path such as `/v1`, append it per the site docs.
+## 1. Download and install
 
-![Cursor API Keys settings](/docs/assets/cursor-api-keys.png)
+Get the build for your OS from the project repo:
 
-## Verify
+[Cursor-BYOK-Next · GitHub](https://github.com/sandogeek/cursor-byok-next)
 
-Return to the chat window, select the model you added and enabled from the model dropdown, and send a test message.
+Open the app. The sidebar usually has **Data overview**, **Call details**, **Providers**, and **System settings**. The bottom status bar shows Cursor takeover state (often a red CA warning before setup).
 
-![Cursor chat — select model](/docs/assets/cursor-chat-model.png)
+## 2. Initialize the local CA
+
+Takeover needs a local HTTPS MITM certificate. On **Providers**, if the CA is missing, a yellow banner says you must initialize the local CA first.
+
+1. Click **Initialize CA**
+2. Trust the certificate in the system prompt (macOS / Windows keychain or certificate store)
+3. When done, the bottom bar should no longer say the local CA is uninitialized
+
+![Initialize local CA](/docs/assets/cursor-proxy/ca-init.png)
+
+> Without a trusted CA, providers cannot attach to Cursor even if they are saved. If the OS keeps rejecting the cert, re-run initialization and confirm trust.
+
+## 3. Configure the provider (AlphaIO)
+
+### 3.1 Add a provider
+
+On **Providers**, click **+ Add provider**.
+
+![Add provider](/docs/assets/cursor-proxy/provider-1.png)
+
+### 3.2 Fill basics and API key
+
+In the provider editor:
+
+| Field | Value |
+| --- | --- |
+| Name | Anything clear, e.g. `Self-hosted relay` or `AlphaIO` |
+| Base URL | AlphaIO OpenAI-compatible root, usually `__SITE_URL__/v1` |
+| Default protocol | **OpenAI compatible** |
+| API key | Full AlphaIO key from the console; keep the key toggle on |
+
+### 3.3 Fetch and select models
+
+1. Click **Fetch models** to sync the list from the Base URL
+2. Tick the models you need (e.g. `deepseek-v4.1-flash-1017` in screenshots is only an example—use your group’s current IDs)
+3. Click **Save changes**
+
+![Provider fields, fetch models, select models](/docs/assets/cursor-proxy/provider-2.png)
+
+### 3.4 Keep the provider enabled
+
+Back on the list, turn the provider switch **on** (blue). Disabled providers are not used for forwarding.
+
+![Enable provider toggle](/docs/assets/cursor-proxy/provider-3.png)
+
+## 4. Enable Cursor takeover
+
+From the bottom status bar or the **Cursor takeover** panel:
+
+1. Turn **Takeover** on until status shows **Taken over** (green)
+2. Note the local proxy URL (e.g. `http://127.0.0.1:xxxxx`; port is often auto-assigned)
+3. Confirm the message that Cursor is connecting through the local proxy
+4. Use **Restart Cursor with proxy** now or after the remaining steps
+
+![Enable Cursor takeover](/docs/assets/cursor-proxy/take-over.png)
+
+Optional: enable a Desktop / Dock shortcut that launches Cursor with the proxy without changing system env vars. Day to day, **Cursor · Taken over** with the switch on is enough.
+
+## 5. Enable and select the model in Cursor
+
+### 5.1 Turn the model on under Models
+
+Open Cursor **Settings → Models**:
+
+1. Find the model ID you enabled in BYOK (search if needed)
+2. Turn its switch on
+3. With Cursor-BYOK-Next takeover, you usually **do not** enable Cursor’s own **Use OpenAI API Key** / **Override OpenAI Base URL** (the local proxy already forwards traffic; configuring both can conflict)
+
+![Enable the model in Cursor Models](/docs/assets/cursor-proxy/cursor-model.png)
+
+If the ID is missing, **Add Custom Model** with the same ID as in the provider, then enable it.
+
+### 5.2 Pick it in chat
+
+In Agent / Chat, open the model menu and select that model (don’t leave an unrelated Auto / plan model selected unless you know Auto resolves to this custom ID).
+
+![Select the model in chat](/docs/assets/cursor-proxy/cursor-use.png)
+
+## 6. Restart and verify
+
+After changing the provider, CA, or takeover switch, **restart both Cursor-BYOK-Next and Cursor** so the proxy and model list apply:
+
+1. Quit and reopen Cursor-BYOK-Next; confirm **Cursor · Taken over**
+2. Fully quit and reopen Cursor (or use **Restart Cursor with proxy**)
+3. Send a short test message in chat and confirm a normal reply
+
+![Send a test message](/docs/assets/cursor-proxy/cursor-use-2.png)
+
+In BYOK **Data overview** / **Call details**, you should see successful calls for that model (HTTP 200, latency, tokens). No rows there usually means traffic never hit the local proxy.
+
+![Data overview shows traffic](/docs/assets/cursor-proxy/dashboard-1.png)
+
+![Call details show success](/docs/assets/cursor-proxy/log-1.png)
+
+## Notes
+
+- **CA before takeover**: providers cannot attach to Cursor until the local CA is initialized and trusted.
+- **Both toggles on**: a configured-but-off provider, or takeover off with a provider on, will not send traffic to AlphaIO.
+- **Use the live site Base URL**: `__SITE_URL__/v1` (OpenAI-compatible root)—not the docs homepage or a full chat endpoint path.
+- **Same model ID on both sides**: the ID ticked in BYOK must match Cursor Models / the chat picker.
+- **Restart both apps after changes**: Key, Base URL, model ticks, or takeover state—then retest.
+- **OS upgrades**: if takeover breaks after a major OS update, re-init the CA and re-check trust.
+- **Don’t mix with Cursor Override**: when BYOK already takes over, avoid a second conflicting Override Base URL in Cursor unless you know why you need it.
+
+## Optional: native Cursor setup (no proxy)
+
+If you skip BYOK and accept Cursor’s official relay, you can still enable the OpenAI key and Override Base URL under Cursor **API Keys** and add a custom model. Latency is usually worse; use only as a fallback:
+
+1. **Settings → Models** → **Add Custom Model**
+2. **API Keys**: paste the AlphaIO key; enable Override OpenAI Base URL with `__SITE_URL__/v1`
+3. Select the model in chat and test
+
+![Native Cursor API Keys (fallback)](/docs/assets/cursor-api-keys.png)

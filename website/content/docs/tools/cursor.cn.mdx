@@ -1,23 +1,135 @@
 ---
 title: Cursor
 icon: MousePointer2
-description: 在 Cursor 中添加自定义模型，并填写 AlphaIO API Key 与 Base URL。
+description: 用 Cursor-BYOK-Next 代理 Cursor 请求，接入 AlphaIO，避免经海外中转变慢。
 ---
 
-## 添加模型
+在 Cursor 里直接填写第三方 Provider（自定义模型 + Override Base URL）时，请求往往会先到 Cursor 海外服务，再回传到你的供应商，延迟会明显变大。
 
-先在 AlphaIO 控制台确认目标模型可用，再打开 Cursor 设置的 **Models** 页面，点击 **Add Custom Model** 添加模型 ID。截图中的 `deepseek-v4.1-flash` 仅作示例，实际以当前模型列表为准。
+推荐安装 [Cursor-BYOK-Next](https://github.com/sandogeek/cursor-byok-next)，在本机接管 Cursor 流量，把请求**直接**转到 AlphaIO（或其他 OpenAI 兼容供应商）。
 
-![Cursor Models 页面添加自定义模型](/docs/assets/cursor-models.png)
+配置顺序：**下载安装 → 初始化 CA → 配置供应商 → 开启 Cursor 接管 → 在 Cursor 启用并选择模型 → 重启两边软件验证**。
 
-## 填写密钥
+接入前请先完成 [注册](/docs/account/register)，并在控制台 [创建 API Key](/docs/billing/topup)。
 
-进入 **API Keys** 设置，启用 **OpenAI API Key**，填入完整的 AlphaIO API Key；同时启用 **Override OpenAI Base URL**，填写站点当前提供的 OpenAI 兼容地址。若当前客户端要求 `/v1` 等完整路径，请按站点说明补全。
+## 1. 下载并安装
 
-![Cursor API Keys 设置](/docs/assets/cursor-api-keys.png)
+到项目仓库下载对应系统的安装包：
 
-## 验证
+[Cursor-BYOK-Next · GitHub](https://github.com/sandogeek/cursor-byok-next)
 
-回到对话窗口，在模型下拉菜单中选择刚才添加且已启用的模型，发送一条测试消息确认可用。
+安装后打开应用。左侧常见菜单：**数据概览**、**调用详细**、**供应商**、**系统设置**。底部状态栏会显示 Cursor 接管状态（未配置 CA 时多为红色提示）。
 
-![Cursor 对话窗口选择模型](/docs/assets/cursor-chat-model.png)
+## 2. 初始化本地 CA
+
+接管 Cursor 需要本机 HTTPS 中间人证书。打开 **供应商** 页时，若尚未初始化 CA，顶部会出现黄色提示「需要先初始化本地 CA」。
+
+1. 点击 **初始化 CA**
+2. 按系统弹窗完成证书信任（macOS / Windows 会提示把本地 CA 加入系统或钥匙串信任）
+3. 初始化成功后，底部状态不再显示「未初始化本地 CA」
+
+![初始化本地 CA](/docs/assets/cursor-proxy/ca-init.png)
+
+> 未信任 CA 时，即使已添加供应商，也无法真正接管 Cursor。若系统反复提示证书问题，回到本页重新初始化，并确认证书已被系统信任。
+
+## 3. 配置供应商（AlphaIO）
+
+### 3.1 添加供应商
+
+在 **供应商** 页点击 **+ 添加供应商**。
+
+![添加供应商](/docs/assets/cursor-proxy/provider-1.png)
+
+### 3.2 填写基本信息与密钥
+
+在供应商编辑页填写：
+
+| 字段 | 填什么 |
+| --- | --- |
+| 名称 | 便于识别即可，例如 `自建中转站` 或 `AlphaIO` |
+| Base URL | AlphaIO 的 OpenAI 兼容根地址，一般为 `__SITE_URL__/v1` |
+| 默认协议 | 选 **OpenAI 兼容** |
+| API 密钥 | 控制台创建的完整 AlphaIO API Key，并保持密钥开关为开启 |
+
+### 3.3 拉取并勾选模型
+
+1. 点击 **拉取模型**，从 Base URL 同步可用模型列表
+2. 在模型目录中勾选你要用的模型（截图中的 `deepseek-v4.1-flash-1017` 仅作示例，以你当前分组可用模型为准）
+3. 点击 **保存更改**
+
+![填写供应商、拉取并勾选模型](/docs/assets/cursor-proxy/provider-2.png)
+
+### 3.4 确认供应商已开启
+
+回到供应商列表，确认目标供应商右侧开关为**开启**（蓝色）。已关闭的供应商不会参与转发。
+
+![开启供应商开关](/docs/assets/cursor-proxy/provider-3.png)
+
+## 4. 开启 Cursor 接管
+
+在应用底部状态栏，或打开 **Cursor 接管** 面板：
+
+1. 将 **接管状态** 开关打开，显示为 **已接管**（绿色）
+2. 记下本机代理地址（形如 `http://127.0.0.1:xxxxx`，端口多为自动分配）
+3. 确认提示为「Cursor 正在通过本地代理连接」
+4. 如有 **带代理重启 Cursor**，可在本步或完成后续配置后使用
+
+![开启 Cursor 接管](/docs/assets/cursor-proxy/take-over.png)
+
+可选：开启「桌面 / Dock 快捷方式」，用带代理的快捷方式启动 Cursor，避免改系统环境变量。日常只要底部显示 **Cursor · 已接管** 且开关为开即可。
+
+## 5. 在 Cursor 中启用并选择模型
+
+### 5.1 Models 设置里打开自定义模型
+
+打开 Cursor **Settings → Models**：
+
+1. 找到你在 BYOK 里勾选过的模型 ID（可搜索）
+2. 将对应开关打开
+3. 使用 Cursor-BYOK-Next 接管时，一般**不必**再打开 Cursor 自带的 **Use OpenAI API Key** / **Override OpenAI Base URL**（流量已由本机代理转发；两套同时改容易冲突）
+
+![在 Cursor Models 中启用模型](/docs/assets/cursor-proxy/cursor-model.png)
+
+若列表里没有该模型 ID，先点 **Add Custom Model** 手动添加与供应商中一致的 ID，再打开开关。
+
+### 5.2 对话里选中模型
+
+回到 Agent / Chat 窗口，打开模型下拉菜单，选中刚才启用的模型（不要停在无关的 Auto / 官方套餐模型上，除非你确认 Auto 也会落到该自定义模型）。
+
+![在对话中选择模型](/docs/assets/cursor-proxy/cursor-use.png)
+
+## 6. 重启并验证
+
+配置或改过供应商、CA、接管开关后，请**重启 Cursor-BYOK-Next 与 Cursor**，确保代理与模型列表生效：
+
+1. 退出并重新打开 Cursor-BYOK-Next，确认底部仍为 **Cursor · 已接管**
+2. 完全退出并重新打开 Cursor（或使用「带代理重启 Cursor」）
+3. 在对话中发一条测试消息（如「你好」），确认能正常回复
+
+![发送测试消息验证](/docs/assets/cursor-proxy/cursor-use-2.png)
+
+可在 BYOK 的 **数据概览** / **调用详细** 中查看是否出现对应模型的成功调用（HTTP 200、耗时与 Token 统计）。若这里没有记录，说明请求仍未走本地代理。
+
+![数据概览确认有调用](/docs/assets/cursor-proxy/dashboard-1.png)
+
+![调用详细确认成功](/docs/assets/cursor-proxy/log-1.png)
+
+## 注意事项
+
+- **先 CA，再接管**：未初始化并信任本地 CA 前，供应商无法接入 Cursor。
+- **供应商开关与接管开关都要开**：只配了供应商但未接管，或接管开了但供应商关闭，都不会走 AlphaIO。
+- **Base URL 用站点当前地址**：填 `__SITE_URL__/v1` 这类 OpenAI 兼容根路径，不要填文档站首页或完整聊天接口路径。
+- **模型 ID 两边一致**：BYOK 供应商里勾选的 ID，须与 Cursor Models / 对话下拉中的 ID 一致。
+- **改配置后双端重启**：改 Key、Base URL、模型勾选或接管状态后，重启 Cursor-BYOK-Next 和 Cursor，再测。
+- **证书与系统更新**：系统大版本升级后若接管失败，可重新初始化 CA 并检查证书信任。
+- **与 Cursor 原生 Override 二选一**：已用 BYOK 接管时，勿再在 Cursor 里另配一套冲突的 Override Base URL，除非你明确知道自己在做什么。
+
+## 可选：不用代理时的原生配置
+
+若暂时不装 BYOK、可接受经 Cursor 官方链路中转，仍可在 Cursor **API Keys** 中启用 OpenAI Key 与 Override Base URL，并添加自定义模型。该方式延迟通常更高，仅作备选。步骤概要：
+
+1. **Settings → Models** → **Add Custom Model** 添加模型 ID  
+2. **API Keys** 启用 OpenAI API Key，粘贴 AlphaIO Key；启用 Override OpenAI Base URL，填写 `__SITE_URL__/v1`  
+3. 在对话中选择该模型并测试  
+
+![Cursor 原生 API Keys（备选）](/docs/assets/cursor-api-keys.png)
