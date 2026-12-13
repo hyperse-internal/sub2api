@@ -736,7 +736,9 @@ export default {
         hideCcsImportButton: '隐藏 CCS 导入按钮',
         hideCcsImportButtonHint: '启用后将在 API Keys 页面隐藏"导入 CCS"按钮',
         pelicanBenchmarkEnabled: '显示测智菜单',
-        pelicanBenchmarkEnabledHint: '关闭后顶部导航不再显示「测智」入口，直接访问测智页面也会被拦截'
+        pelicanBenchmarkEnabledHint: '关闭后顶部导航不再显示「测智」入口，直接访问测智页面也会被拦截',
+        imageStudioEnabled: '显示 AI 生图菜单',
+        imageStudioEnabledHint: '关闭后侧边栏不再显示「AI 生图」入口，直接访问生图页面也会被拦截'
       },
       purchase: {
         title: '充值/订阅页面',

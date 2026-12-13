@@ -164,6 +164,7 @@ type UpdateSettingsRequest struct {
 	CompactHomeEnabled          bool                  `json:"compact_home_enabled"`
 	HideCcsImportButton         bool                  `json:"hide_ccs_import_button"`
 	PelicanBenchmarkEnabled     *bool                 `json:"pelican_benchmark_enabled"`
+	ImageStudioEnabled          *bool                 `json:"image_studio_enabled"`
 	PurchaseSubscriptionEnabled *bool                 `json:"purchase_subscription_enabled"`
 	PurchaseSubscriptionURL     *string               `json:"purchase_subscription_url"`
 	TableDefaultPageSize        int                   `json:"table_default_page_size"`
@@ -1666,6 +1667,12 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 			}
 			return previousSettings.PelicanBenchmarkEnabled
 		}(),
+		ImageStudioEnabled: func() bool {
+			if req.ImageStudioEnabled != nil {
+				return *req.ImageStudioEnabled
+			}
+			return previousSettings.ImageStudioEnabled
+		}(),
 		PurchaseSubscriptionEnabled:      purchaseEnabled,
 		PurchaseSubscriptionURL:          purchaseURL,
 		TableDefaultPageSize:             req.TableDefaultPageSize,
@@ -2339,6 +2346,7 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		CompactHomeEnabled:                                     updatedSettings.CompactHomeEnabled,
 		HideCcsImportButton:                                    updatedSettings.HideCcsImportButton,
 		PelicanBenchmarkEnabled:                                updatedSettings.PelicanBenchmarkEnabled,
+		ImageStudioEnabled:                                     updatedSettings.ImageStudioEnabled,
 		PurchaseSubscriptionEnabled:                            updatedSettings.PurchaseSubscriptionEnabled,
 		PurchaseSubscriptionURL:                                updatedSettings.PurchaseSubscriptionURL,
 		TableDefaultPageSize:                                   updatedSettings.TableDefaultPageSize,

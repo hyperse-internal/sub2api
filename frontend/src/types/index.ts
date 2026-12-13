@@ -246,6 +246,8 @@ export interface PublicSettings {
   hide_ccs_import_button: boolean
   /** When false, hide header「测智」and block /pelican-benchmark. Default true. */
   pelican_benchmark_enabled: boolean
+  /** When false, hide sidebar「AI 生图」and block /image-studio. Default true. */
+  image_studio_enabled: boolean
   payment_enabled: boolean
   risk_control_enabled: boolean
   table_default_page_size: number

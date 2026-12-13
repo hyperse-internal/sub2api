@@ -41,6 +41,7 @@ const docsConfigToolUrl = computed(() => resolveDocsUrl(docsBase.value, '', loca
 const docsFaqUrl = computed(() => resolveDocsUrl(docsBase.value, 'faq', locale.value))
 const registrationEnabled = computed(() => appStore.publicSettingsLoaded && settings.value?.registration_enabled === true)
 const modelPlazaEnabled = computed(() => appStore.publicSettingsLoaded && resolveFeatureFlag(settings.value, FeatureFlags.modelPlaza))
+const imageStudioEnabled = computed(() => resolveFeatureFlag(settings.value, FeatureFlags.imageStudio))
 const paymentEnabled = computed(() => appStore.publicSettingsLoaded && !simpleMode.value && resolveFeatureFlag(settings.value, FeatureFlags.payment))
 const billingMode = computed(() => resolveSiteBillingMode(settings.value))
 const contactInfo = computed(() => settings.value?.contact_info?.trim() || '')
@@ -242,7 +243,7 @@ function closeMenu() {
             >{{ t(`home.builtin.steps.${step.id}Action`) }}<Icon name="arrowRight" size="sm" /></RouterLink>
           </li>
         </ol>
-        <aside class="tool-strip" aria-labelledby="tool-title" data-test="image-tool">
+        <aside v-if="imageStudioEnabled" class="tool-strip" aria-labelledby="tool-title" data-test="image-tool">
           <div class="tool-icon"><Icon name="sparkles" size="lg" /></div>
           <div><p class="tool-eyebrow">{{ t('home.builtin.additionalTools') }}</p><h3 id="tool-title">{{ t('home.builtin.imageTitle') }}</h3><p>{{ t('home.builtin.imageDescription') }}</p><p class="helper">{{ t('home.builtin.imagePermissions') }}</p></div>
           <RouterLink :to="protectedPath('/image-studio')" class="text-link">{{ t(`home.builtin.${authStore.isAuthenticated ? 'openTool' : 'loginForTool'}`) }}<Icon name="arrowRight" size="sm" /></RouterLink>

@@ -6744,6 +6744,24 @@
                   data-testid="pelican-benchmark-enabled-toggle"
                 />
               </div>
+
+              <!-- Image Studio (AI 生图) sidebar entry -->
+              <div
+                class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700"
+              >
+                <div>
+                  <label class="font-medium text-gray-900 dark:text-white">{{
+                    t("admin.settings.site.imageStudioEnabled")
+                  }}</label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.site.imageStudioEnabledHint") }}
+                  </p>
+                </div>
+                <Toggle
+                  v-model="form.image_studio_enabled"
+                  data-testid="image-studio-enabled-toggle"
+                />
+              </div>
             </div>
           </div>
 
@@ -9861,6 +9879,7 @@ const form = reactive<SettingsForm>({
   backend_mode_enabled: false,
   hide_ccs_import_button: false,
   pelican_benchmark_enabled: true,
+  image_studio_enabled: true,
   payment_enabled: false,
   risk_control_enabled: false,
   cyber_policy_user_allowlist: "",
@@ -11573,6 +11592,7 @@ async function saveSettings() {
       backend_mode_enabled: form.backend_mode_enabled,
       hide_ccs_import_button: form.hide_ccs_import_button,
       pelican_benchmark_enabled: form.pelican_benchmark_enabled,
+      image_studio_enabled: form.image_studio_enabled,
       table_default_page_size: form.table_default_page_size,
       table_page_size_options: form.table_page_size_options,
       custom_menu_items: form.custom_menu_items,

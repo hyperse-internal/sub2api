@@ -838,6 +838,7 @@ const flagAffiliate = makeSidebarFlag(FeatureFlags.affiliate)
 const flagRiskControl = makeSidebarFlag(FeatureFlags.riskControl)
 const flagPluginManagement = makeSidebarFlag(FeatureFlags.pluginManagement)
 const flagMCP = makeSidebarFlag(FeatureFlags.mcp)
+const flagImageStudio = makeSidebarFlag(FeatureFlags.imageStudio)
 const flagOpsMonitoring = () => adminSettingsStore.opsMonitoringEnabled
 const flagAdminPayment = () => adminSettingsStore.paymentEnabled
 const flagBatchImageAccess = () => canUseBatchImage.value
@@ -891,7 +892,15 @@ const userNavItems = computed((): NavItem[] => finalizeNav(buildSelfNavItems(tru
 const personalNavItems = computed((): NavItem[] => finalizeNav(buildSelfNavItems(false)))
 
 const toolNavItems = computed((): NavItem[] =>
-  finalizeNav([{ path: '/image-studio', label: t('nav.imageStudio'), icon: BatchImageIcon, openInNewTab: true }])
+  finalizeNav([
+    {
+      path: '/image-studio',
+      label: t('nav.imageStudio'),
+      icon: BatchImageIcon,
+      openInNewTab: true,
+      featureFlag: flagImageStudio
+    }
+  ])
 )
 
 // Custom menu items filtered by visibility

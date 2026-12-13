@@ -388,7 +388,10 @@ const (
 	SettingKeyHideCcsImportButton = "hide_ccs_import_button" // 是否隐藏 API Keys 页面的导入 CCS 按钮
 	// SettingKeyPelicanBenchmarkEnabled gates the header「测智」entry and /pelican-benchmark
 	// route. Defaults to true (opt-out): existing sites keep the menu until an admin turns it off.
-	SettingKeyPelicanBenchmarkEnabled     = "pelican_benchmark_enabled"
+	SettingKeyPelicanBenchmarkEnabled = "pelican_benchmark_enabled"
+	// SettingKeyImageStudioEnabled gates the sidebar「AI 生图」entry and /image-studio
+	// route. Defaults to true (opt-out): existing sites keep the menu until an admin turns it off.
+	SettingKeyImageStudioEnabled          = "image_studio_enabled"
 	SettingKeyPurchaseSubscriptionEnabled = "purchase_subscription_enabled" // 是否展示"购买订阅"页面入口
 	SettingKeyPurchaseSubscriptionURL     = "purchase_subscription_url"     // "购买订阅"页面 URL（作为 iframe src）
 	SettingKeyTableDefaultPageSize        = "table_default_page_size"       // 表格默认每页条数

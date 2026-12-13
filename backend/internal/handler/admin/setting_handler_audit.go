@@ -350,6 +350,9 @@ func diffSettings(before *service.SystemSettings, after *service.SystemSettings,
 	if before.PelicanBenchmarkEnabled != after.PelicanBenchmarkEnabled {
 		changed = append(changed, "pelican_benchmark_enabled")
 	}
+	if before.ImageStudioEnabled != after.ImageStudioEnabled {
+		changed = append(changed, "image_studio_enabled")
+	}
 	if before.DefaultConcurrency != after.DefaultConcurrency {
 		changed = append(changed, "default_concurrency")
 	}

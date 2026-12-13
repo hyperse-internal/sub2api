@@ -1084,6 +1084,24 @@ router.beforeEach(async (to, _from, next) => {
     return
   }
 
+  // AI 生图：受站点设置 image_studio_enabled 控制（默认开；显式 false 时拦截）
+  if (to.path === '/image-studio') {
+    if (!appStore.publicSettingsLoaded) {
+      try {
+        await appStore.fetchPublicSettings()
+      } catch (error) {
+        console.warn('Failed to load public settings in route guard', error)
+      }
+    }
+    if (
+      appStore.publicSettingsLoaded &&
+      appStore.cachedPublicSettings?.image_studio_enabled === false
+    ) {
+      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      return
+    }
+  }
+
   // 简易模式下限制访问某些页面
   if (authStore.isSimpleMode) {
     const restrictedPaths = [

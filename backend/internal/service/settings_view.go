@@ -160,6 +160,7 @@ type SystemSettings struct {
 	CompactHomeEnabled          bool
 	HideCcsImportButton         bool
 	PelicanBenchmarkEnabled     bool
+	ImageStudioEnabled          bool
 	PurchaseSubscriptionEnabled bool
 	PurchaseSubscriptionURL     string
 	TableDefaultPageSize        int
@@ -368,6 +369,7 @@ type PublicSettings struct {
 	CompactHomeEnabled                  bool
 	HideCcsImportButton                 bool
 	PelicanBenchmarkEnabled             bool `json:"pelican_benchmark_enabled"`
+	ImageStudioEnabled                  bool `json:"image_studio_enabled"`
 
 	PurchaseSubscriptionEnabled bool
 	PurchaseSubscriptionURL     string

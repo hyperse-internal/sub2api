@@ -743,7 +743,10 @@ export default {
         hideCcsImportButtonHint: 'When enabled, the "Import to CCS" button will be hidden on the API Keys page',
         pelicanBenchmarkEnabled: 'Show Pelican Benchmark menu',
         pelicanBenchmarkEnabledHint:
-          'When off, the header 「Benchmark」 entry is hidden and /pelican-benchmark is blocked'
+          'When off, the header 「Benchmark」 entry is hidden and /pelican-benchmark is blocked',
+        imageStudioEnabled: 'Show Image Studio menu',
+        imageStudioEnabledHint:
+          'When off, the sidebar 「Image Studio」 entry is hidden and /image-studio is blocked'
       },
       purchase: {
         title: 'Recharge / Subscription Page',

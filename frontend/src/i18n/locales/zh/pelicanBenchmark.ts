@@ -1,6 +1,6 @@
 export default {
   pelicanBenchmark: {
-    title: '鹈鹕测智',
+    title: '测智',
     shortPrompt: '创建一个 HTML，内容是 SVG 绘制一个鹈鹕骑自行车的 2D 动画。',
     defaultPrompt: '创建一个 HTML，内容是 SVG 绘制一个鹈鹕骑自行车的 2D 动画，你不需要任何测试',
     refresh: '刷新',
@@ -18,7 +18,7 @@ export default {
     downloading: '下载中…',
     downloadFailed: '下载失败',
     sandboxHint: '作品在隔离沙箱中运行，保留模型返回的内容与动画。',
-    aboutTitle: '关于鹈鹕测智',
+    aboutTitle: '关于测智',
     aboutInterval:
       '每 {minutes} 分钟，我们给每个模型出同一道题，把生成的作品原样展示出来，不挑选、不修改，用来直观对比各家模型写代码和画图的能力。',
     aboutPrompt: '题目：「{prompt}」',
