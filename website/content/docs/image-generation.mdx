@@ -4,7 +4,7 @@ icon: Image
 description: Configure an image provider in the web app, generate from prompts, or edit with reference images.
 ---
 
-On the [Image Studio page](https://ai.alphaio.vip/image-studio), configure an image provider, then generate or edit images: **configure provider → write a prompt → choose model and params → generate → download**.
+On the [Image Studio page](/image-studio), configure an image provider, then generate or edit images: **configure provider → write a prompt → choose model and params → generate → download**.
 
 For AlphaIO, first [create an account](/docs/account/register), then follow [Top up or redeem](/docs/billing/topup) to prepare an API Key and balance. You can also connect other image-compatible providers with their URL, Key, and models.
 
@@ -16,7 +16,7 @@ For AlphaIO, first [create an account](/docs/account/register), then follow [Top
 | Field | How to fill |
 | --- | --- |
 | Name | A label you recognize, e.g. `AlphaIO`. |
-| Base URL | For AlphaIO use `https://ai.alphaio.vip/v1`; for others use their public HTTPS API root. Do not use a website homepage or a full image-generation endpoint path. |
+| Base URL | For AlphaIO use `__SITE_URL__/v1`; for others use their public HTTPS API root. Do not use a website homepage or a full image-generation endpoint path. |
 | API Key | The full API Key for that provider. |
 | Models | Click model tags and select at least one. If missing, enter the exact model ID under “Add model name”, then **Add**. |
 
@@ -89,7 +89,7 @@ The left icon rail switches **Chat** and **History** (hover for labels). History
 | --- | --- |
 | Save button disabled | Complete name, Base URL, API Key, and select at least one model. |
 | Model dropdown empty or missing your model | Edit the current provider, select or add the model, then save. |
-| Invalid Base URL | Use a public HTTPS API root; for AlphaIO `https://ai.alphaio.vip/v1`—not localhost or private network URLs. |
+| Invalid Base URL | Use a public HTTPS API root; for AlphaIO `__SITE_URL__/v1`—not localhost or private network URLs. |
 | Model does not support image-to-image | Switch to a model that supports editing, or remove references and use text-to-image. |
 | Clipboard or upload failed | Confirm you copied an image and allowed clipboard access, or use Upload; check format and 10MB limit. |
 | Image service error | Read server details in the message; check URL, Key, balance, model permissions, and params. |

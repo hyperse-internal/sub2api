@@ -32,7 +32,7 @@ Common fields:
 | --- | --- |
 | Provider name | Anything, e.g. `DeepSeek` or `AlphaIO` |
 | API Key | The full AlphaIO API Key you created earlier |
-| API base URL | The URL from the AlphaIO console. Example: `https://ai.alphaio.vip`. If the client requires `/v1` or another path, append it per the site docs. |
+| API base URL | The URL from the AlphaIO console. Example: `__SITE_URL__`. If the client requires `/v1` or another path, append it per the site docs. |
 | Model list | Model IDs available in your current group; use **Fetch models** or **Add manually** |
 
 > Claude Code, Codex, Cursor, and DeepSeek may use different API protocols. If CC Switch or the client asks you to choose Anthropic Messages, OpenAI Responses, or an OpenAI-compatible API, follow the current AlphaIO guidance; a bare root domain alone may not be enough.
@@ -54,7 +54,7 @@ Search for a preset vendor, or click **Custom** at the top and enter the URL and
 On the edit page, enter:
 
 - **API Key**: full AlphaIO Key
-- **API base URL**: e.g. `https://ai.alphaio.vip`
+- **API base URL**: e.g. `__SITE_URL__`
 - **Model list**: display name and the actual request model ID (`deepseek-v4.1-flash` in screenshots is only an example; use models available in your group)
 
 Confirm the Key mapping in `auth.json` at the bottom is correct, then click **Save**. Restart Codex after changing the model list so the change takes effect.

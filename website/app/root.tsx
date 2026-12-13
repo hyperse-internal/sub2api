@@ -5,13 +5,16 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
   useParams,
 } from 'react-router';
 
 import type { Route } from './+types/root';
 import './app.css';
 import { RootProvider } from 'fumadocs-ui/provider/react-router';
+import { SiteUrlProvider } from '~/components/SiteUrlContext';
 import { i18n } from '~/i18n';
+import { getSiteUrlFromRequest } from '~/lib/site-url';
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/x-icon' },
@@ -27,6 +30,12 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export async function loader({ request }: Route.LoaderArgs) {
+  return {
+    siteUrl: getSiteUrlFromRequest(request),
+  };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -37,7 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body className="flex min-h-screen flex-col">
-        <Provider>{children}</Provider>
+        {children}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -45,39 +54,39 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Provider({ children }: { children: React.ReactNode }) {
-  const { lang = i18n.defaultLanguage } = useParams();
-  return (
-    <RootProvider
-      // Same-origin path; Nginx proxies `/docs-api/` to the website SSR process.
-      search={{
-        options: {
-          api: '/docs-api/search',
-        },
-      }}
-      i18n={{
-        locale: lang,
-        defaultLanguage: i18n.defaultLanguage,
-        hideLocale: i18n.hideLocale,
-        locales: [
-          {
-            name: 'Chinese',
-            locale: 'cn',
-          },
-          {
-            name: 'English',
-            locale: 'en',
-          },
-        ],
-      }}
-    >
-      {children}
-    </RootProvider>
-  );
-}
-
 export default function App() {
-  return <Outlet />;
+  const { siteUrl } = useLoaderData<typeof loader>();
+  const { lang = i18n.defaultLanguage } = useParams();
+
+  return (
+    <SiteUrlProvider siteUrl={siteUrl}>
+      <RootProvider
+        // Same-origin path; Nginx proxies `/docs-api/` to the website SSR process.
+        search={{
+          options: {
+            api: '/docs-api/search',
+          },
+        }}
+        i18n={{
+          locale: lang,
+          defaultLanguage: i18n.defaultLanguage,
+          hideLocale: i18n.hideLocale,
+          locales: [
+            {
+              name: 'Chinese',
+              locale: 'cn',
+            },
+            {
+              name: 'English',
+              locale: 'en',
+            },
+          ],
+        }}
+      >
+        <Outlet />
+      </RootProvider>
+    </SiteUrlProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

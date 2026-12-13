@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   // Avoid colliding with the Vue panel's `/assets/*` when both share one origin
-  // behind Nginx (ai.alphaio.vip).
+  // behind Nginx (same public origin as the Go panel).
   build: {
     assetsDir: 'docs-assets',
   },

@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { Logo } from '~/components/Logo';
 import { getHomeContent } from '~/home-content';
+import { useSiteUrl } from '~/components/SiteUrlContext';
 import {
   baseOptions,
+  consoleUrl,
   legalDocumentUrl,
   siteConfig,
   toolsHomePath,
@@ -71,15 +73,17 @@ export default function Home(props: Route.ComponentProps) {
   const isCn = lang === 'cn';
   const year = new Date().getFullYear();
   const docsHome = docsPath(localePrefix);
-  const consoleLogin = `${siteConfig.url}/login`;
-  const keyUsage = `${siteConfig.url}/key-usage`;
+  const siteUrl = useSiteUrl();
+  const consoleLogin = consoleUrl('/login', siteUrl);
+  const keyUsage = consoleUrl('/key-usage', siteUrl);
+  const consoleHome = consoleUrl('/', siteUrl);
   const legalLinks = siteConfig.legalLinks.map((item) => ({
-    href: legalDocumentUrl(item.id),
+    href: legalDocumentUrl(item.id, siteUrl),
     label: isCn ? item.cn : item.en,
   }));
 
   return (
-    <HomeLayout {...baseOptions(lang)} className="home-page py-0">
+    <HomeLayout {...baseOptions(lang, siteUrl)} className="home-page py-0">
       {/* Hero — brand + docs entry */}
       <section className="home-hero relative overflow-hidden px-4 pb-14 pt-16 text-center sm:pt-20">
         <div className="home-hero-grid pointer-events-none absolute inset-0" aria-hidden />
@@ -269,7 +273,7 @@ export default function Home(props: Route.ComponentProps) {
                 </a>
               ))}
               <a
-                href={siteConfig.url}
+                href={consoleHome}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-fd-foreground transition-colors"

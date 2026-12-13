@@ -21,7 +21,7 @@ Before connecting, [create an account](/docs/account/register) and [create an AP
 If you prefer not to download and unzip manually, ask Codex to do it. After launch, paste this prompt **in full**:
 
 ```
-Help me install the AlphaIO image-generation Agent skill. Tutorial: https://ai.alphaio.vip/docs/ai/agent-skills
+Help me install the AlphaIO image-generation Agent skill. Tutorial: __SITE_URL__/docs/ai/agent-skills
 
 Skill zip download:
 - https://file.shunquan.wang/skills/alphaio-image.zip
@@ -30,7 +30,7 @@ Please:
 1. Confirm I am using Codex. Prefer ~/.agents/skills/ for the skills directory; if ~/.codex/skills/ already exists, installing there is also fine. Create the directory if it is missing.
 2. Download the zip above and extract it into the skills directory. After extract, confirm the layout is <skills-dir>/alphaio-image/SKILL.md, with image.mjs and config.mjs under scripts/. Do not nest an extra folder.
 3. Ensure ~/.codex/.env exists and write (or complete) these two lines (use a placeholder key; do not invent one):
-   base_url=https://ai.alphaio.vip/v1
+   base_url=__SITE_URL__/v1
    api_key=sk-paste-your-key-here
    If api_key / base_url already exist, skip and tell me you will reuse them.
 4. After install, list the skills directory to confirm files are in place, then tell me where to replace the real key and that I must restart Codex for it to take effect.
@@ -134,7 +134,7 @@ Scripts read credentials in this order (any one is enough):
 Recommended: configure `~/.codex/.env` (Windows: `%USERPROFILE%\.codex\.env`). **The file must exist** and contain:
 
 ```
-base_url=https://ai.alphaio.vip/v1
+base_url=__SITE_URL__/v1
 api_key=sk-your-key
 ```
 
@@ -145,14 +145,14 @@ mkdir -p ~/.codex
 touch ~/.codex/.env
 ```
 
-Then write the two lines with an editor. Create and copy `api_key` from the [AlphaIO console](https://ai.alphaio.vip).
+Then write the two lines with an editor. Create and copy `api_key` from the [AlphaIO console](__SITE_URL__).
 
 You can also use a config file (API base URL optional):
 
 ```json
 {
   "apiKey": "sk-your-key",
-  "apiBaseUrl": "https://ai.alphaio.vip/v1"
+  "apiBaseUrl": "__SITE_URL__/v1"
 }
 ```
 

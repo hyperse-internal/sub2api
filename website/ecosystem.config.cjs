@@ -35,6 +35,8 @@ module.exports = {
         PORT: '3001',
         // 仅本机；由 Nginx 反代，勿对公网暴露
         HOST: '127.0.0.1',
+        // 可选：强制文档里的公网 Origin（默认按请求 Host / X-Forwarded-* 推断）
+        // SITE_URL: 'https://example.com',
       },
       error_file: '/opt/sub2api/logs/alphaio-docs-error.log',
       out_file: '/opt/sub2api/logs/alphaio-docs-out.log',

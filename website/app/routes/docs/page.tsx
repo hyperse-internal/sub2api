@@ -10,6 +10,7 @@ import {
 } from 'fumadocs-ui/page';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { getMDXComponents } from '../../../mdx-components';
+import { useSiteUrl } from '~/components/SiteUrlContext';
 import { baseOptions } from '~/layout.config';
 import { docs, source } from '~/source';
 import { i18n, localePathPrefix } from '~/i18n';
@@ -65,11 +66,12 @@ function Content({ path, lang }: { path: string; lang: string }) {
 export default function Page({ loaderData, params }: Route.ComponentProps) {
   const { path, pageTree } = useFumadocsLoader(loaderData);
   const lang = params.lang ?? i18n.defaultLanguage;
+  const siteUrl = useSiteUrl();
 
   return (
     <DocsLayout
       tree={pageTree}
-      {...baseOptions(lang)}
+      {...baseOptions(lang, siteUrl)}
       sidebar={{ defaultOpenLevel: 1 }}
     >
       <Content path={path} lang={lang} />

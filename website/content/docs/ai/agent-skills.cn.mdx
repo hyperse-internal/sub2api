@@ -21,7 +21,7 @@ description: 在 Codex 中安装 AlphaIO 图片生成 Agent 技能。
 不想手动下载解压，可以交给 Codex 来装。启动后把下面这段提示词**完整复制**粘贴进去：
 
 ```
-帮我安装 AlphaIO 的图片生成 Agent 技能，教程 https://ai.alphaio.vip/cn/docs/ai/agent-skills。
+帮我安装 AlphaIO 的图片生成 Agent 技能，教程 __SITE_URL__/cn/docs/ai/agent-skills。
 
 技能包下载地址：
 - https://file.shunquan.wang/skills/alphaio-image.zip
@@ -30,7 +30,7 @@ description: 在 Codex 中安装 AlphaIO 图片生成 Agent 技能。
 1. 确认我用的是 Codex。技能目录优先使用 ~/.agents/skills/；若已存在 ~/.codex/skills/ 也可装到那里。目录不存在就创建。
 2. 下载上面的压缩包并解压到技能目录。解压后确认结构是 <技能目录>/alphaio-image/SKILL.md，且 scripts/ 下有 image.mjs、config.mjs，不要多套一层文件夹。
 3. 确保存在 ~/.codex/.env，并写入（或补全）以下两行（密钥用占位符，不要编造）：
-   base_url=https://ai.alphaio.vip/v1
+   base_url=__SITE_URL__/v1
    api_key=sk-在这里填你的密钥
    若文件里已有 api_key / base_url，就跳过并告诉我会复用现有配置。
 4. 装完列出技能目录确认文件到位，然后告诉我去哪里替换真实密钥、以及需要重启 Codex 才生效。
@@ -134,7 +134,7 @@ Expand-Archive -Path "$env:TEMP\alphaio-image.zip" -DestinationPath "$HOME\.agen
 推荐在 `~/.codex/.env`（Windows：`%USERPROFILE%\.codex\.env`）中配置。**该文件必须存在**，且包含：
 
 ```
-base_url=https://ai.alphaio.vip/v1
+base_url=__SITE_URL__/v1
 api_key=sk-你的密钥
 ```
 
@@ -145,14 +145,14 @@ mkdir -p ~/.codex
 touch ~/.codex/.env
 ```
 
-再用编辑器写入上面两行。`api_key` 在 [AlphaIO 控制台](https://ai.alphaio.vip) 创建并复制。
+再用编辑器写入上面两行。`api_key` 在 [AlphaIO 控制台](__SITE_URL__) 创建并复制。
 
 也可用配置文件（可同时指定接口地址）：
 
 ```json
 {
   "apiKey": "sk-你的密钥",
-  "apiBaseUrl": "https://ai.alphaio.vip/v1"
+  "apiBaseUrl": "__SITE_URL__/v1"
 }
 ```
 

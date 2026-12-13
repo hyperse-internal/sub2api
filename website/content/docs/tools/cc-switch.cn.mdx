@@ -32,7 +32,7 @@ description: 使用 CC Switch 一键切换 Claude Code、Codex 等应用的后�
 | --- | --- |
 | 供应商名称 | 随便填，比如 `DeepSeek` 或 `AlphaIO` |
 | API Key | 前一步创建的完整 AlphaIO API Key |
-| API 请求地址 | AlphaIO 控制台提供的地址。示例如 `https://ai.alphaio.vip`；若客户端要求带 `/v1` 等路径，按站点说明补全。 |
+| API 请求地址 | AlphaIO 控制台提供的地址。示例如 `__SITE_URL__`；若客户端要求带 `/v1` 等路径，按站点说明补全。 |
 | 模型列表 | 当前分组可用的模型 ID；可「获取模型列表」或「手动添加」 |
 
 > Claude Code、Codex、Cursor 和 DeepSeek 可能使用不同的 API 协议。若 CC Switch 或客户端要求选择 Anthropic Messages、OpenAI Responses 或 OpenAI 兼容接口，请按 AlphaIO 当前说明选择；仅填写根域名不一定能完成请求。
@@ -54,7 +54,7 @@ description: 使用 CC Switch 一键切换 Claude Code、Codex 等应用的后�
 在编辑页填入：
 
 - **API Key**：AlphaIO 完整 Key
-- **API 请求地址**：例如 `https://ai.alphaio.vip`
+- **API 请求地址**：例如 `__SITE_URL__`
 - **模型列表**：菜单显示名与实际请求模型 ID（截图中的 `deepseek-v4.1-flash` 仅作示例，以你当前分组可用模型为准）
 
 确认底部 `auth.json` 中的 Key 映射正确后，点击 **保存**。模型列表改动后需要重启 Codex 才会生效。

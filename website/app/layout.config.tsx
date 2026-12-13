@@ -2,6 +2,7 @@ import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { BookOpen, ChartLine, LayoutDashboard } from 'lucide-react';
 import { Logo } from '~/components/Logo';
 import { i18n } from '~/i18n';
+import { siteAbsoluteUrl } from '~/lib/site-url';
 
 export const siteConfig = {
   name: 'AlphaIO',
@@ -13,7 +14,10 @@ export const siteConfig = {
     en: 'No need to manage multiple subscriptions. Access Claude, GPT, Gemini and more with a single API key.',
     cn: '无需管理多个订阅账号，一站式接入 Claude、GPT、Gemini 等主流 AI 服务。',
   },
-  url: 'https://ai.alphaio.vip',
+  /**
+   * Console shares the docs Nginx origin. Prefer `getSiteUrl()` / `useSiteUrl()`
+   * for absolute links; same-origin paths like `/login` work without a host.
+   */
   quantModelsUrl: 'https://www.alphaio.vip/',
   /** Console `/legal/<id>` pages (see repo `docs/protocol/`). */
   legalLinks: [
@@ -25,11 +29,16 @@ export const siteConfig = {
   ] as const,
 };
 
-export function legalDocumentUrl(id: string) {
-  return `${siteConfig.url}/legal/${id}`;
+/** Console (or legal) URL for the current deployment. */
+export function consoleUrl(path = '', origin?: string) {
+  return siteAbsoluteUrl(path, origin);
 }
 
-/** Website marketing home (avoid `/` — that is the Go panel on ai.alphaio.vip). */
+export function legalDocumentUrl(id: string, origin?: string) {
+  return consoleUrl(`/legal/${id}`, origin);
+}
+
+/** Website marketing home (avoid `/` — that is the Go panel on the same host). */
 export function toolsHomePath(locale: string = i18n.defaultLanguage): string {
   const localePrefix =
     i18n.hideLocale === 'default-locale' && locale === i18n.defaultLanguage
@@ -38,7 +47,10 @@ export function toolsHomePath(locale: string = i18n.defaultLanguage): string {
   return `${localePrefix}/tools`;
 }
 
-export function baseOptions(locale: string = i18n.defaultLanguage): BaseLayoutProps {
+export function baseOptions(
+  locale: string = i18n.defaultLanguage,
+  siteUrl?: string,
+): BaseLayoutProps {
   const localePrefix =
     i18n.hideLocale === 'default-locale' && locale === i18n.defaultLanguage
       ? ''
@@ -63,7 +75,8 @@ export function baseOptions(locale: string = i18n.defaultLanguage): BaseLayoutPr
       },
       {
         text: isCn ? '控制台' : 'Console',
-        url: siteConfig.url,
+        // Same Nginx origin as docs; absolute when siteUrl is known.
+        url: consoleUrl('/', siteUrl),
         icon: <LayoutDashboard />,
         external: true,
       },
