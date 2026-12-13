@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title">
+  <title id="title">Alphaio</title>
+  <rect width="320" height="320" rx="64" fill="#0c1424"/>
+  <g transform="translate(12 8)">
+    <g transform="translate(0 -7.6) scale(1 1.1)">
+      <path
+        fill="#f7f9fc"
+        fill-rule="evenodd"
+        d="M38 278 123 76h50l85 202h-53l-20-51h-76l-20 51Zm88-94h42l-21-57Z"
+      />
+      <path
+        fill="none"
+        stroke="#0e8f7a"
+        stroke-width="22"
+        stroke-linecap="round"
+        d="M71 211h105"
+      />
+    </g>
+    <circle fill="#0e8f7a" cx="148" cy="39" r="22"/>
+  </g>
+</svg>
