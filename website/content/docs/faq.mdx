@@ -21,3 +21,34 @@ Open **Settings** in the top-left of CC Switch, go to **General**, and turn on *
 # CC Switch switch did not take effect
 
 Make sure the CC Switch master route and the target app route are both green, and that the matching provider has been clicked **Enable**.
+
+# Cursor-BYOK-Next makes the terminal / whole machine slow
+
+System proxies are usually off—BYOK does **not** hijack them. It only runs a loopback MITM. Slowness comes from `HTTP_PROXY` / `HTTPS_PROXY` injected when launching Cursor, then **inherited** by integrated terminals, MCP, Agent shells, and build commands, which all crowd into that local proxy.
+
+Goal: model traffic keeps using BYOK → AlphaIO; terminals and builds go direct.
+
+Add this to `~/.zshenv` (zsh; covers non-interactive shells). For bash, append the same block to `~/.bashrc` (before any “must stay at end of file” block). It strips **only** BYOK’s loopback port (from `~/.cursor-byok-next/harness.json`):
+
+```sh
+# --- Cursor-BYOK-Next: keep non-Cursor shells off its loopback MITM proxy ---
+if [ -n "${HTTP_PROXY:-}${HTTPS_PROXY:-}${http_proxy:-}${https_proxy:-}${ALL_PROXY:-}${all_proxy:-}" ] \
+  && [ -r "$HOME/.cursor-byok-next/harness.json" ]; then
+  _cbn_port=$(sed -n 's/.*"proxyPort"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' \
+    "$HOME/.cursor-byok-next/harness.json" | head -n 1)
+  if [ -n "$_cbn_port" ]; then
+    for _cbn_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; do
+      eval "_cbn_val=\${$_cbn_var-}"
+      case "$_cbn_val" in
+        *"127.0.0.1:$_cbn_port"*) eval "unset $_cbn_var" ;;
+      esac
+    done
+    unset _cbn_var _cbn_val
+  fi
+  unset _cbn_port
+fi
+```
+
+In a **new** Cursor terminal, `echo ${HTTPS_PROXY:-direct}` should print `direct`. Do not blindly unset every proxy (Clash / corp proxies would break).
+
+Also: restart Cursor **with proxy** via BYOK; use an external browser for web pages; restart BYOK once if long sessions stick. Full write-up: [Cursor](/docs/tools/cursor) §7.

@@ -114,6 +114,74 @@ description: 用 Cursor-BYOK-Next 代理 Cursor 请求，接入 AlphaIO，避免
 
 ![调用详细确认成功](/docs/assets/cursor-proxy/log-1.png)
 
+## 7. 终端 / 整机变慢：只让 BYOK 管 Cursor
+
+接管后若出现：**Cursor 内终端、`npm` / `git`、Agent 执行的命令变慢**，或感觉整机卡顿，但「系统设置 → 网络 → 代理」全是关的——这通常**不是** VPN / 系统代理被劫持。
+
+### 发生了什么
+
+Cursor-BYOK-Next **不会**改系统代理；它只在本机回环开 MITM（端口见应用内提示或 `~/.cursor-byok-next/harness.json` 的 `proxyPort`）。变慢是因为：
+
+1. 带代理启动 Cursor 时注入了 `HTTP_PROXY` / `HTTPS_PROXY`（以及 `NODE_EXTRA_CA_CERTS`）
+2. 集成终端、MCP、Agent shell、构建命令会**继承**这些变量，全部挤进同一个本机 MITM
+3. 启动器还会清掉 `NO_PROXY`，连 `localhost` 也难豁免；MITM 还要解密、转发、落库，上游一旦超时，编辑器侧就会排队卡住
+
+目标：**Cursor 自己的模型请求继续走 MITM → AlphaIO**；终端 / 构建 / Agent 命令走直连；系统其它 App 本来就不受系统代理影响。
+
+### 修复：在 shell 启动文件里只剥离 BYOK 那一个回环代理
+
+必须**按端口精确匹配**，不要无脑 `unset` 所有代理（否则会误伤 Clash、公司代理等）。
+
+zsh 写入 `~/.zshenv`（会覆盖非交互 shell，Agent 跑的 `zsh -c` 也会生效）：
+
+```sh
+# --- Cursor-BYOK-Next: keep non-Cursor shells off its loopback MITM proxy ---
+# BYOK injects HTTP(S)_PROXY=http://127.0.0.1:<proxyPort> into Cursor's env, and
+# Cursor's terminals / agent shells inherit it. Strip only that exact loopback
+# proxy so terminals, MCP servers and builds go direct, while Cursor's own model
+# traffic keeps using the MITM. Any other proxy (Clash, corp, etc.) is untouched.
+if [ -n "${HTTP_PROXY:-}${HTTPS_PROXY:-}${http_proxy:-}${https_proxy:-}${ALL_PROXY:-}${all_proxy:-}" ] \
+  && [ -r "$HOME/.cursor-byok-next/harness.json" ]; then
+  _cbn_port=$(sed -n 's/.*"proxyPort"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' \
+    "$HOME/.cursor-byok-next/harness.json" | head -n 1)
+  if [ -n "$_cbn_port" ]; then
+    for _cbn_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; do
+      eval "_cbn_val=\${$_cbn_var-}"
+      case "$_cbn_val" in
+        *"127.0.0.1:$_cbn_port"*) eval "unset $_cbn_var" ;;
+      esac
+    done
+    unset _cbn_var _cbn_val
+  fi
+  unset _cbn_port
+fi
+```
+
+bash 把同样逻辑追加到 `~/.bashrc`（若文件末尾有其它工具要求「保持在末尾」的块，插在它**之前**）。
+
+改完后**新开** Cursor 集成终端再测：
+
+```sh
+echo ${HTTPS_PROXY:-direct}
+# 期望：direct（说明 BYOK 回环代理已被剥离）
+```
+
+| 细节 | 原因 |
+| --- | --- |
+| 端口从 `harness.json` 动态读取 | UI 里改端口后不用再改脚本 |
+| 用 `case` 匹配 `127.0.0.1:<该端口>` | 其它代理配置原样保留 |
+| 放在 `.zshenv` 而非只写 `.zshrc` | 非交互命令也会加载 |
+
+回滚：删掉带 `Cursor-BYOK-Next` 注释的代码块即可。
+
+### 配套建议
+
+- **用 BYOK 启动 / 带代理重启 Cursor**，否则可能缺少 `NODE_EXTRA_CA_CERTS`，TLS 校验失败。
+- **不要手动开系统「全局代理」**；BYOK 本身也不靠系统代理。
+- **网页用外部浏览器**：Cursor 内置 webview 会跟 `http.proxy` 走 MITM，容易越开越慢。
+- 若 BYOK 有网页搜索 / 图片生成模式，优先 **upstream**（云端直连），避免 **local**（本机代理出网，易超时）。
+- 长会话卡顿时，可重启一次 Cursor-BYOK-Next，释放积压连接与调用库占用。
+
 ## 注意事项
 
 - **先 CA，再接管**：未初始化并信任本地 CA 前，供应商无法接入 Cursor。
@@ -123,6 +191,7 @@ description: 用 Cursor-BYOK-Next 代理 Cursor 请求，接入 AlphaIO，避免
 - **改配置后双端重启**：改 Key、Base URL、模型勾选或接管状态后，重启 Cursor-BYOK-Next 和 Cursor，再测。
 - **证书与系统更新**：系统大版本升级后若接管失败，可重新初始化 CA 并检查证书信任。
 - **与 Cursor 原生 Override 二选一**：已用 BYOK 接管时，勿再在 Cursor 里另配一套冲突的 Override Base URL，除非你明确知道自己在做什么。
+- **终端变慢先查环境变量继承**：见上文「终端 / 整机变慢」；MITM 仍可见 Cursor 流量，不用时建议从钥匙串移除本地 CA 并删除私钥。
 
 ## 可选：不用代理时的原生配置
 

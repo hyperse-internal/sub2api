@@ -21,3 +21,34 @@ description: 接入与切换过程中的常见问题排查。
 # CC Switch 切换后没生效
 
 确保 CC Switch 的总路由、目标应用路由均为绿色，并且对应供应商已点击**启用**。
+
+# 开了 Cursor-BYOK-Next 后终端 / 整机变慢
+
+系统代理通常是关着的——BYOK **不会**劫持系统代理。它只在本机回环开 MITM；变慢是因为启动 Cursor 时注入的 `HTTP_PROXY` / `HTTPS_PROXY` 被**集成终端、MCP、Agent shell、构建命令继承**，全部挤进同一个本机代理。
+
+目标：模型请求继续走 BYOK → AlphaIO；终端与构建走直连。
+
+在 `~/.zshenv`（zsh；覆盖非交互 shell）写入下列脚本，**只剥离** BYOK 回环端口（端口从 `~/.cursor-byok-next/harness.json` 读取）。bash 把同样逻辑追加到 `~/.bashrc`（插在其它「必须置底」的块之前）：
+
+```sh
+# --- Cursor-BYOK-Next: keep non-Cursor shells off its loopback MITM proxy ---
+if [ -n "${HTTP_PROXY:-}${HTTPS_PROXY:-}${http_proxy:-}${https_proxy:-}${ALL_PROXY:-}${all_proxy:-}" ] \
+  && [ -r "$HOME/.cursor-byok-next/harness.json" ]; then
+  _cbn_port=$(sed -n 's/.*"proxyPort"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' \
+    "$HOME/.cursor-byok-next/harness.json" | head -n 1)
+  if [ -n "$_cbn_port" ]; then
+    for _cbn_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; do
+      eval "_cbn_val=\${$_cbn_var-}"
+      case "$_cbn_val" in
+        *"127.0.0.1:$_cbn_port"*) eval "unset $_cbn_var" ;;
+      esac
+    done
+    unset _cbn_var _cbn_val
+  fi
+  unset _cbn_port
+fi
+```
+
+新开 Cursor 终端执行 `echo ${HTTPS_PROXY:-direct}`，期望输出 `direct`。不要无脑 `unset` 全部代理，以免误伤 Clash / 公司代理。
+
+配套：用 BYOK **带代理重启 Cursor**；网页用外部浏览器；长会话卡顿可重启一次 BYOK。完整说明见 [Cursor 接入](/docs/tools/cursor) 第 7 节。

@@ -114,6 +114,74 @@ In BYOK **Data overview** / **Call details**, you should see successful calls fo
 
 ![Call details show success](/docs/assets/cursor-proxy/log-1.png)
 
+## 7. Terminal / whole-machine slowdown: keep BYOK on Cursor only
+
+After takeover, if **integrated terminals, `npm` / `git`, or Agent shell commands feel slow**, or the Mac feels stuck overall, while **System Settings → Network → Proxies** are all off—this is usually **not** a VPN or system-proxy hijack.
+
+### What is going on
+
+Cursor-BYOK-Next does **not** flip system proxies. It only runs a loopback MITM (port shown in the app, or `proxyPort` in `~/.cursor-byok-next/harness.json`). Slowness comes from env inheritance:
+
+1. Launching Cursor with the proxy injects `HTTP_PROXY` / `HTTPS_PROXY` (and `NODE_EXTRA_CA_CERTS`)
+2. Integrated terminals, MCP, Agent shells, and build commands **inherit** those vars and all hit the same local MITM
+3. The launcher also clears `NO_PROXY`, so even `localhost` is hard to exempt; the MITM decrypts, forwards, and logs—upstream timeouts then queue up and freeze the editor side
+
+Goal: **Cursor model traffic keeps using the MITM → AlphaIO**; terminals / builds / Agent commands go direct; other apps were never on the system proxy.
+
+### Fix: strip only BYOK’s loopback proxy in shell startup files
+
+Match **that exact port**. Do not blindly `unset` every proxy (that would break Clash, corp proxies, etc.).
+
+For zsh, put this in `~/.zshenv` (covers non-interactive shells, including Agent `zsh -c`):
+
+```sh
+# --- Cursor-BYOK-Next: keep non-Cursor shells off its loopback MITM proxy ---
+# BYOK injects HTTP(S)_PROXY=http://127.0.0.1:<proxyPort> into Cursor's env, and
+# Cursor's terminals / agent shells inherit it. Strip only that exact loopback
+# proxy so terminals, MCP servers and builds go direct, while Cursor's own model
+# traffic keeps using the MITM. Any other proxy (Clash, corp, etc.) is untouched.
+if [ -n "${HTTP_PROXY:-}${HTTPS_PROXY:-}${http_proxy:-}${https_proxy:-}${ALL_PROXY:-}${all_proxy:-}" ] \
+  && [ -r "$HOME/.cursor-byok-next/harness.json" ]; then
+  _cbn_port=$(sed -n 's/.*"proxyPort"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' \
+    "$HOME/.cursor-byok-next/harness.json" | head -n 1)
+  if [ -n "$_cbn_port" ]; then
+    for _cbn_var in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; do
+      eval "_cbn_val=\${$_cbn_var-}"
+      case "$_cbn_val" in
+        *"127.0.0.1:$_cbn_port"*) eval "unset $_cbn_var" ;;
+      esac
+    done
+    unset _cbn_var _cbn_val
+  fi
+  unset _cbn_port
+fi
+```
+
+For bash, append the same block to `~/.bashrc` (if another tool requires a “must stay at end of file” block, insert **before** that block).
+
+Open a **new** Cursor terminal and check:
+
+```sh
+echo ${HTTPS_PROXY:-direct}
+# expect: direct (BYOK loopback proxy stripped)
+```
+
+| Detail | Why |
+| --- | --- |
+| Port read from `harness.json` | Changing the port in the UI needs no script edit |
+| `case` match on `127.0.0.1:<port>` | Other proxies stay intact |
+| Prefer `.zshenv` over `.zshrc` only | Non-interactive commands load it too |
+
+Rollback: delete the block marked with the `Cursor-BYOK-Next` comment.
+
+### Companion tips
+
+- **Start Cursor via BYOK / Restart with proxy**, or Node may miss `NODE_EXTRA_CA_CERTS` and fail TLS.
+- **Do not manually enable a system-wide proxy**; BYOK does not rely on it.
+- **Use an external browser for web pages**: Cursor’s built-in webview follows `http.proxy` through the MITM and gets slower.
+- If BYOK has web-search / image-gen modes, prefer **upstream** (cloud direct) over **local** (egress via the MITM—timeouts are common).
+- On long sticky sessions, restart Cursor-BYOK-Next once to clear piled connections and call DB pressure.
+
 ## Notes
 
 - **CA before takeover**: providers cannot attach to Cursor until the local CA is initialized and trusted.
@@ -123,6 +191,7 @@ In BYOK **Data overview** / **Call details**, you should see successful calls fo
 - **Restart both apps after changes**: Key, Base URL, model ticks, or takeover state—then retest.
 - **OS upgrades**: if takeover breaks after a major OS update, re-init the CA and re-check trust.
 - **Don’t mix with Cursor Override**: when BYOK already takes over, avoid a second conflicting Override Base URL in Cursor unless you know why you need it.
+- **Terminal slowdown = env inheritance**: see section 7 above; the MITM can still see Cursor traffic—remove the local CA from the keychain and delete the private key when you stop using it.
 
 ## Optional: native Cursor setup (no proxy)
 
